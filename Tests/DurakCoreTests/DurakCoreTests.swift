@@ -267,10 +267,12 @@ final class DurakCoreTests: XCTestCase {
             return false
         })
 
-        // A matching-rank card played after the defender takes is a throw-in,
-        // never a transfer that changes who must defend the pile.
-        XCTAssertTrue(state.legalMoves().contains(.attack(Card(id: 9))))
-        state.apply(.attack(Card(id: 9)))
+        // The next eligible throw-in player is player 2 (the attacker
+        // already had the opening move). Their matching-rank card is an
+        // ordinary throw-in, never a transfer.
+        XCTAssertEqual(state.actor, 2)
+        XCTAssertTrue(state.legalMoves().contains(.attack(Card(id: 18))))
+        state.apply(.attack(Card(id: 18)))
         XCTAssertTrue(state.defenderTaking)
         XCTAssertEqual(state.defender, 1)
         XCTAssertEqual(state.attacker, 0)
