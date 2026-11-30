@@ -118,6 +118,21 @@ struct CircularQueue<T: Equatable> {
         }
     }
 
+    /// Move the current defender (index 1) behind the other players while
+    /// keeping the original attacker at index 0. Transfer Durak changes the
+    /// defender, not the player who started the attack.
+    mutating func advanceDefenderPreservingAttacker() {
+        guard count >= 3 else { return }
+        let players = (0..<count).map { self[$0] }
+        var reordered = [players[0]]
+        reordered.append(contentsOf: players[2...])
+        reordered.append(players[1])
+        buf = [T?](repeating: nil, count: buf.count)
+        head = 0
+        count = 0
+        for player in reordered { enqueue(player) }
+    }
+
     func contains(_ x: T) -> Bool {
         for i in 0..<count where self[i] == x { return true }
         return false
