@@ -253,7 +253,7 @@ struct GameState: Sendable {
             removeFromHand(oldDefender, card)
             table.append(Pair(attack: card, defense: nil))
             tableRanks.increment(card.rank)
-            order.rotate(by: 1)
+            order.advanceDefenderPreservingAttacker()
             roundLimit = min(6, hands[order[1]].count)
             throwInPassed.removeAll()
             throwInCursor = attacker
