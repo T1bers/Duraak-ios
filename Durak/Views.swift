@@ -994,7 +994,16 @@ struct GameView: View {
             // Accept the visible transfer card and the adjacent drop zone. The
             // extra legal-move check prevents an ordinary defense from becoming
             // an accidental transfer.
-            if transferIsLegal && (transferDropFrame.contains(point) || releasedBesideAttack) {
+            if transferIsLegal && (
+                transferDropFrame.contains(point) ||
+                releasedBesideAttack ||
+                defendDropFrame.contains(point)
+            ) {
+                // A transfer card has the same rank as the attack, so it cannot
+                // also be a legal defense against that same card. Accept drops
+                // directly on the attack as well as on the small side marker;
+                // otherwise the defense hitbox swallowed the gesture and the
+                // transfer action was silently rejected.
                 destination = CGPoint(x: transferDropFrame.midX, y: transferDropFrame.midY)
                 play = { vm.humanTransfer(selected) }
             } else if defendDropFrame.contains(point) && canDefend {
