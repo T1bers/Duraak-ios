@@ -225,13 +225,54 @@ final class GameVM: ObservableObject {
             }
 
             guard myToken == token else { return }
+            guard !state.over, state.actor == actor else {
+                thinking = false
+                return
+            }
+
             thinking = false
             if let cheatCard, state.playCheat(cheatCard, by: actor) {
                 message = "Bot \(actor) added a card…"
                 token += 1
                 schedule()
-            } else if let move {
-                perform(move)
+                return
+            }
+
+            // Never let a stale or invalid AI result silently consume a bot turn.
+            // This was the source of an occasional "bot does nothing" stall:
+            // GameState.apply(_:) rejects illegal moves without changing state.
+            let currentLegalMoves = state.legalMoves()
+            let selectedMove: Move?
+            if let move, currentLegalMoves.contains(move) {
+                selectedMove = move
+            } else {
+                // Monte Carlo works on a snapshot. If the live state changed or
+                // the search returned an unusable move, immediately choose a
+                // legal fallback from the current state instead of getting stuck.
+                selectedMove = currentLegalMoves.first
+            }
+
+            if let selectedMove {
+                perform(selectedMove)
+            } else {
+                // A reachable turn should always have at least one legal action.
+                // Recover defensively rather than repeatedly scheduling a bot
+                // that cannot make progress.
+                if state.undefendedCount > 0 && state.actor == state.defender {
+                    message = "Bot \(actor) takes the cards"
+                    state.apply(.take)
+                    token += 1
+                    schedule()
+                } else if !state.table.isEmpty {
+                    message = "Bot \(actor) passes"
+                    state.apply(.pass)
+                    token += 1
+                    schedule()
+                } else {
+                    state.over = true
+                    state.durak = nil
+                    message = "Game ended because no legal move was available."
+                }
             }
         }
     }
