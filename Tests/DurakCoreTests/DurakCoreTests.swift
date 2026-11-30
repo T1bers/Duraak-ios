@@ -162,7 +162,7 @@ final class DurakCoreTests: XCTestCase {
         state.apply(.attack(Card(id: 0)))
         XCTAssertTrue(state.legalMoves().contains(.transfer(Card(id: 9))))
         state.apply(.transfer(Card(id: 9)))
-        XCTAssertEqual(state.attacker, 1)
+        XCTAssertEqual(state.attacker, 0)
         XCTAssertEqual(state.defender, 2)
         XCTAssertEqual(state.actor, 2)
         XCTAssertEqual(state.table.count, 2)
@@ -209,13 +209,12 @@ final class DurakCoreTests: XCTestCase {
         state.apply(.attack(Card(id: 0)))
         XCTAssertTrue(state.legalMoves().contains(.transfer(Card(id: 9))))
         state.apply(.transfer(Card(id: 9)))
-        XCTAssertEqual(state.defender, 1)
+        XCTAssertEqual(state.attacker, 3)
+        XCTAssertEqual(state.defender, 0)
 
-        XCTAssertTrue(state.legalMoves().contains(.transfer(Card(id: 18))))
-        state.apply(.transfer(Card(id: 18)))
-        XCTAssertEqual(state.defender, 2)
-
-        XCTAssertFalse(state.legalMoves().contains(.transfer(Card(id: 27))))
+        // The original attacker remains the attacker after a transfer.
+        // The next transfer would eventually cycle back to that attacker.
+        XCTAssertFalse(state.legalMoves().contains(.transfer(Card(id: 18))))
         XCTAssertEqual(state.actor, 2)
         XCTAssertFalse(state.legalMoves().contains { move in
             if case .transfer = move { return true }
@@ -250,6 +249,38 @@ final class DurakCoreTests: XCTestCase {
         XCTAssertEqual(state.defender, 0)
         XCTAssertFalse(state.legalMoves().contains(.transfer(Card(id: 27))))
         XCTAssertEqual(state.actor, 0)
+    }
+
+    func testTakingDefenderCannotTransferAndThrowInsRemainAttacks() {
+        var queue = CircularQueue<Int>(capacity: 3)
+        queue.enqueue(0); queue.enqueue(1); queue.enqueue(2)
+        let hands = [
+            DynamicArray<Card>([Card(id: 0), Card(id: 9)]),
+            DynamicArray<Card>([Card(id: 1), Card(id: 10)]),
+            DynamicArray<Card>([Card(id: 18), Card(id: 19)])
+        ]
+        var state = GameState(hands: hands, deck: DynamicArray<Card>(), trump: .hearts,
+                              order: queue, transferEnabled: true, throwInScope: .all)
+
+        state.apply(.attack(Card(id: 0)))
+        state.apply(.take)
+        XCTAssertTrue(state.defenderTaking)
+        XCTAssertFalse(state.legalMoves().contains { move in
+            if case .transfer = move { return true }
+            return false
+        })
+
+        // A matching-rank card played after the defender takes is a throw-in,
+        // never a transfer that changes who must defend the pile.
+        XCTAssertTrue(state.legalMoves().contains(.attack(Card(id: 9))))
+        state.apply(.attack(Card(id: 9)))
+        XCTAssertTrue(state.defenderTaking)
+        XCTAssertEqual(state.defender, 1)
+        XCTAssertEqual(state.attacker, 0)
+        XCTAssertFalse(state.legalMoves().contains { move in
+            if case .transfer = move { return true }
+            return false
+        })
     }
 
     func testTwentyFourCardDeckUsesNineThroughAce() {
