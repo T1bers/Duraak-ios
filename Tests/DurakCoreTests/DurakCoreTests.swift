@@ -210,16 +210,14 @@ final class DurakCoreTests: XCTestCase {
         XCTAssertTrue(state.legalMoves().contains(.transfer(Card(id: 9))))
         state.apply(.transfer(Card(id: 9)))
         XCTAssertEqual(state.attacker, 3)
-        XCTAssertEqual(state.defender, 0)
+        XCTAssertEqual(state.defender, 1)
 
-        // The original attacker remains the attacker after a transfer.
-        // The next transfer would eventually cycle back to that attacker.
-        XCTAssertFalse(state.legalMoves().contains(.transfer(Card(id: 18))))
-        XCTAssertEqual(state.actor, 2)
-        XCTAssertFalse(state.legalMoves().contains { move in
-            if case .transfer = move { return true }
-            return false
-        })
+        // The next defender can transfer onward, but the attack origin stays fixed.
+        XCTAssertTrue(state.legalMoves().contains(.transfer(Card(id: 18))))
+        state.apply(.transfer(Card(id: 18)))
+        XCTAssertEqual(state.attacker, 3)
+        XCTAssertEqual(state.defender, 2)
+        XCTAssertFalse(state.legalMoves().contains(.transfer(Card(id: 27))))
         XCTAssertTrue(state.transferVisited.contains(0))
         XCTAssertTrue(state.transferVisited.contains(1))
         XCTAssertFalse(state.transferVisited.contains(2))
@@ -241,14 +239,13 @@ final class DurakCoreTests: XCTestCase {
         state.apply(.attack(Card(id: 0)))
         XCTAssertTrue(state.legalMoves().contains(.transfer(Card(id: 9))))
         state.apply(.transfer(Card(id: 9)))
+        XCTAssertEqual(state.attacker, 0)
         XCTAssertEqual(state.defender, 2)
-        XCTAssertTrue(state.legalMoves().contains(.transfer(Card(id: 18))))
-        state.apply(.transfer(Card(id: 18)))
 
-        // The next defender would be player 0, who started this attack.
-        XCTAssertEqual(state.defender, 0)
-        XCTAssertFalse(state.legalMoves().contains(.transfer(Card(id: 27))))
-        XCTAssertEqual(state.actor, 0)
+        // Player 1 has already transferred once, so player 2 cannot send
+        // the same attack back to player 1 or create a transfer loop.
+        XCTAssertFalse(state.legalMoves().contains(.transfer(Card(id: 18))))
+        XCTAssertEqual(state.actor, 2)
     }
 
     func testTakingDefenderCannotTransferAndThrowInsRemainAttacks() {
