@@ -37,6 +37,9 @@ struct GameState: Sendable {
     // Players already involved in the current transfer chain. The original
     // attacker must not receive their own attack back through a transfer loop.
     var transferVisited: Set<Int> = []
+    // The player who launched the original attack in this round. A transfer
+    // chain must never rotate the attack back onto that same player.
+    var transferOriginAttacker: Int? = nil
     // A hidden illegal throw-in can be challenged by the human player.
     var cheatingPlayer: Int? = nil
     var cheatingTableIndex: Int? = nil
@@ -125,7 +128,9 @@ struct GameState: Sendable {
                table.toArray().allSatisfy({ $0.defense == nil }) {
                 let nextDefender = order[2]
                 let transferRank = attack.rank
-                if !transferVisited.contains(nextDefender), hands[nextDefender].count >= table.count + 1 {
+                if nextDefender != transferOriginAttacker,
+                   !transferVisited.contains(nextDefender),
+                   hands[nextDefender].count >= table.count + 1 {
                     for card in hands[current] where card.rank == transferRank {
                         moves.append(.transfer(card))
                     }
@@ -229,7 +234,10 @@ struct GameState: Sendable {
         switch move {
         case .attack(let card):
             let playingPlayer = actor
-            if table.isEmpty { transferVisited.removeAll() }
+            if table.isEmpty {
+                transferVisited.removeAll()
+                transferOriginAttacker = playingPlayer
+            }
             removeFromHand(playingPlayer, card)
             table.append(Pair(attack: card, defense: nil))
             tableRanks.increment(card.rank)
@@ -295,6 +303,7 @@ struct GameState: Sendable {
         table.removeAll()
         tableRanks = HashTable()
         transferVisited.removeAll()
+        transferOriginAttacker = nil
         cheatingPlayer = nil
         cheatingTableIndex = nil
         defenderTaking = false
