@@ -170,6 +170,31 @@ final class DurakCoreTests: XCTestCase {
         // on the attack card as defense and a drop on the side marker as transfer.
     }
 
+    func testTransferIsAllowedInTwoPlayerGameAndReturnsToOriginalAttacker() {
+        var queue = CircularQueue<Int>(capacity: 2)
+        queue.enqueue(0); queue.enqueue(1)
+        let hands = [
+            DynamicArray<Card>([Card(id: 0), Card(id: 1), Card(id: 2)]),
+            DynamicArray<Card>([Card(id: 9), Card(id: 10)])
+        ]
+        var state = GameState(hands: hands, deck: DynamicArray<Card>(), trump: .hearts,
+                              order: queue, transferEnabled: true)
+
+        state.apply(.attack(Card(id: 0))) // 6♠
+        XCTAssertTrue(state.legalMoves().contains(.transfer(Card(id: 9)))) // 6♣
+
+        state.apply(.transfer(Card(id: 9)))
+        XCTAssertEqual(state.attacker, 1)
+        XCTAssertEqual(state.defender, 0)
+        XCTAssertEqual(state.undefendedCount, 2)
+        XCTAssertTrue(state.transferVisited.contains(1))
+        // Prevent an immediate transfer loop back to the player who just transferred.
+        XCTAssertFalse(state.legalMoves().contains { move in
+            if case .transfer = move { return true }
+            return false
+        })
+    }
+
     func testTransferMovesAttackToNextDefender() {
         var queue = CircularQueue<Int>(capacity: 3)
         queue.enqueue(0); queue.enqueue(1); queue.enqueue(2)
