@@ -994,22 +994,21 @@ struct GameView: View {
             // Accept the visible transfer card and the adjacent drop zone. The
             // extra legal-move check prevents an ordinary defense from becoming
             // an accidental transfer.
-            if transferIsLegal && (
-                transferDropFrame.contains(point) ||
-                releasedBesideAttack ||
-                defendDropFrame.contains(point)
-            ) {
-                // A transfer card has the same rank as the attack, so it cannot
-                // also be a legal defense against that same card. Accept drops
-                // directly on the attack as well as on the small side marker;
-                // otherwise the defense hitbox swallowed the gesture and the
-                // transfer action was silently rejected.
-                destination = CGPoint(x: transferDropFrame.midX, y: transferDropFrame.midY)
-                play = { vm.humanTransfer(selected) }
-            } else if defendDropFrame.contains(point) && canDefend {
-                // A drop on the first still-unbeaten attack is a defense.
+            if defendDropFrame.contains(point) && canDefend {
+                // Defense takes priority when the selected card can both beat
+                // the current attack and match its rank (for example, A♥ over
+                // A♣ when hearts are trump). Dropping on the attack card means
+                // defend; the separate side target means transfer.
                 destination = CGPoint(x: defendDropFrame.midX, y: defendDropFrame.midY)
                 play = { vm.humanDefend(selected) }
+            } else if transferIsLegal && (
+                transferDropFrame.contains(point) ||
+                releasedBesideAttack
+            ) {
+                // Transfer is an explicit drop to the side marker, never the
+                // default action for a card that can also legally defend.
+                destination = CGPoint(x: transferDropFrame.midX, y: transferDropFrame.midY)
+                play = { vm.humanTransfer(selected) }
             } else if canThrowIn && tableDropFrame.contains(point) {
                 // A drop elsewhere on the table is an explicit throw-in.
                 // This bypasses humanPlay's defense-first preference when the
