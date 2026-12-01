@@ -130,6 +130,7 @@ struct GameState: Sendable {
                 // In a two-player game the attack transfers back to the
                 // original attacker, so the two roles must swap.
                 let nextDefender = order.count > 2 ? order[2] : attacker
+                let transferRank = attack.rank
                 let isTwoPlayerReturn = order.count == 2
                 let doesNotReturnToOrigin = isTwoPlayerReturn || nextDefender != transferOriginAttacker
                 if doesNotReturnToOrigin,
