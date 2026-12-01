@@ -157,8 +157,11 @@ final class DurakCoreTests: XCTestCase {
             DynamicArray<Card>([Card(id: 35), Card(id: 30)]), // A♥ and 9♥
             DynamicArray<Card>([Card(id: 26), Card(id: 25)])
         ]
-        let state = GameState(hands: hands, deck: DynamicArray<Card>(), trump: .hearts,
+        var state = GameState(hands: hands, deck: DynamicArray<Card>(), trump: .hearts,
                               order: queue, transferEnabled: true)
+        // Player 0 must actually open the attack before checking the defender's
+        // legal choices. Without this, legalMoves() correctly returns attacks.
+        state.apply(.attack(Card(id: 17)))
 
         XCTAssertTrue(state.beats(Card(id: 35), Card(id: 17)))
         XCTAssertTrue(state.legalMoves().contains(.defend(0, Card(id: 35))))
