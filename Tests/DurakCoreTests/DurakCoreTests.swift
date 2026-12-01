@@ -149,6 +149,24 @@ final class DurakCoreTests: XCTestCase {
         XCTAssertFalse(state.legalMoves().contains(.transfer(Card(id: 10))))
     }
 
+    func testTrumpCardCanBeChosenAsDefenseInsteadOfTransfer() {
+        var queue = CircularQueue<Int>(capacity: 3)
+        queue.enqueue(0); queue.enqueue(1); queue.enqueue(2)
+        let hands = [
+            DynamicArray<Card>([Card(id: 17)]), // A♣: original attack
+            DynamicArray<Card>([Card(id: 35), Card(id: 30)]), // A♥ and 9♥
+            DynamicArray<Card>([Card(id: 26), Card(id: 25)])
+        ]
+        let state = GameState(hands: hands, deck: DynamicArray<Card>(), trump: .hearts,
+                              order: queue, transferEnabled: true)
+
+        XCTAssertTrue(state.beats(Card(id: 35), Card(id: 17)))
+        XCTAssertTrue(state.legalMoves().contains(.defend(0, Card(id: 35))))
+        XCTAssertTrue(state.legalMoves().contains(.transfer(Card(id: 35))))
+        // Both actions are legal in the engine; the UI must interpret a drop
+        // on the attack card as defense and a drop on the side marker as transfer.
+    }
+
     func testTransferMovesAttackToNextDefender() {
         var queue = CircularQueue<Int>(capacity: 3)
         queue.enqueue(0); queue.enqueue(1); queue.enqueue(2)
