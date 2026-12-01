@@ -122,11 +122,19 @@ struct CircularQueue<T: Equatable> {
     /// keeping the original attacker at index 0. Transfer Durak changes the
     /// defender, not the player who started the attack.
     mutating func advanceDefenderPreservingAttacker() {
-        guard count >= 3 else { return }
+        guard count >= 2 else { return }
         let players = (0..<count).map { self[$0] }
-        var reordered = [players[0]]
-        reordered.append(contentsOf: players[2...])
-        reordered.append(players[1])
+        let reordered: [T]
+        if count == 2 {
+            // In a heads-up game, transferring sends the attack to the
+            // original attacker: swap attacker and defender.
+            reordered = [players[1], players[0]]
+        } else {
+            var next = [players[0]]
+            next.append(contentsOf: players[2...])
+            next.append(players[1])
+            reordered = next
+        }
         buf = [T?](repeating: nil, count: buf.count)
         head = 0
         count = 0
