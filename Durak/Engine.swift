@@ -124,11 +124,15 @@ struct GameState: Sendable {
                 moves.append(.defend(index, card))
             }
             // Transfer Durak: pass the attack to the next player with a same-rank card.
-            if transferEnabled, order.count > 2, table.count < roundLimit,
+            if transferEnabled, order.count >= 2, table.count < roundLimit,
                table.toArray().allSatisfy({ $0.defense == nil }) {
-                let nextDefender = order[2]
-                let transferRank = attack.rank
-                if nextDefender != transferOriginAttacker,
+                // With 3–4 players the next defender sits at order[2].
+                // In a two-player game the attack transfers back to the
+                // original attacker, so the two roles must swap.
+                let nextDefender = order.count > 2 ? order[2] : attacker
+                let isTwoPlayerReturn = order.count == 2
+                let doesNotReturnToOrigin = isTwoPlayerReturn || nextDefender != transferOriginAttacker
+                if doesNotReturnToOrigin,
                    !transferVisited.contains(nextDefender),
                    hands[nextDefender].count >= table.count + 1 {
                     for card in hands[current] where card.rank == transferRank {
