@@ -37,4 +37,4 @@
 5. Clear match history to demonstrate DELETE.
 6. Explain the ERD, foreign keys, constraints, indexes, view, and SQL queries from this folder.
 
-The database is independent of the Durak rules engine: the game continues to run in memory, while the database records completed sessions and their actions.
+The database is independent of the Durak rules engine: the game continues to run in memory, while the database records completed sessions and their actions. Database errors do not block card play; persistence is best-effort and remains local to this installation.
