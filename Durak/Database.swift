@@ -219,7 +219,7 @@ final class DurakDatabase {
     }
 
     func finishGame(gameID: Int64, durak: Int?, finalCardCounts: [Int]) {
-        guard isReady else { return }
+        guard isReady, let connection else { return }
         let outcome = durak == nil ? "draw" : (durak == 0 ? "loss" : "win")
         guard let game = prepare("""
             UPDATE games SET completed_at = datetime('now'), outcome = ?
