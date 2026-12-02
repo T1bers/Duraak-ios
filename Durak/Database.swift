@@ -262,8 +262,8 @@ final class DurakDatabase {
                 COALESCE(SUM(CASE WHEN outcome = 'loss' THEN 1 ELSE 0 END), 0),
                 COALESCE(SUM(CASE WHEN outcome = 'draw' THEN 1 ELSE 0 END), 0),
                 (SELECT COUNT(*) FROM game_moves m
-         JOIN games completed_game ON completed_game.id = m.game_id
-         WHERE completed_game.completed_at IS NOT NULL)
+                 JOIN games completed_game ON completed_game.id = m.game_id
+                 WHERE completed_game.completed_at IS NOT NULL)
             FROM games WHERE completed_at IS NOT NULL;
             """) else { return DatabaseSummary() }
         var value = DatabaseSummary()
