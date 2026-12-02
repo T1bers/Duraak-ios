@@ -79,4 +79,19 @@ final class DurakDatabaseTests: XCTestCase {
         XCTAssertEqual(database.summary().totalMoves, 1)
         XCTAssertEqual(database.history().first?.moves, 1)
     }
+
+    func testProfileUpdateAndHistoryDeleteCRUD() {
+        let database = DurakDatabase(path: ":memory:")
+        guard let gameID = database.startGame(playerCount: 2, deckSize: 36, transferEnabled: false) else {
+            XCTFail("A valid game should be inserted")
+            return
+        }
+        database.finishGame(gameID: gameID, durak: 1, finalCardCounts: [0, 2])
+
+        XCTAssertTrue(database.updateHumanPlayerName("Alan"))
+        XCTAssertEqual(database.humanPlayerName(), "Alan")
+        database.clearHistory()
+        XCTAssertEqual(database.summary().gamesPlayed, 0)
+        XCTAssertTrue(database.history().isEmpty)
+    }
 }
