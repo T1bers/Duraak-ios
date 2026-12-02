@@ -1,5 +1,6 @@
 import SwiftUI
 
+@MainActor
 struct StatisticsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var summary = DatabaseSummary()
