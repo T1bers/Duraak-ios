@@ -265,7 +265,9 @@ struct GameState: Sendable {
             table.append(Pair(attack: card, defense: nil))
             tableRanks.increment(card.rank)
             order.advanceDefenderPreservingAttacker()
-            roundLimit = min(6, hands[order[1]].count)
+            // In a two-player game the next defender is the previous attacker;
+            // keep the six-card cap and let legalMoves validate their remaining hand.
+            roundLimit = order.count == 2 ? 6 : min(6, hands[order[1]].count)
             throwInPassed.removeAll()
             throwInCursor = attacker
             defenderTaking = false
