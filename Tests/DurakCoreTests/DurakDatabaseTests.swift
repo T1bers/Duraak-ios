@@ -49,8 +49,18 @@ final class DurakDatabaseTests: XCTestCase {
 
     func testSchemaRejectsInvalidPlayerCountAndDeckSize() {
         let database = DurakDatabase(path: ":memory:")
-        XCTAssertNil(database.startGame(playerCount: 5, deckSize: 36, transferEnabled: false))
-        XCTAssertNil(database.startGame(playerCount: 2, deckSize: 30, transferEnabled: false))
+        XCTAssertFalse(database.executeForTesting("""
+            INSERT INTO games(player_count, deck_size, transfer_enabled)
+            VALUES (5, 36, 0);
+            """))
+        XCTAssertFalse(database.executeForTesting("""
+            INSERT INTO games(player_count, deck_size, transfer_enabled)
+            VALUES (2, 30, 0);
+            """))
+        XCTAssertFalse(database.executeForTesting("""
+            INSERT INTO game_participants(game_id, player_id, seat)
+            VALUES (999, 999, 0);
+            """))
         XCTAssertEqual(database.summary().gamesPlayed, 0)
     }
 
