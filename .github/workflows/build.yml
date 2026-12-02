@@ -1,7 +1,7 @@
 name: Test and build unsigned iOS IPA
 on:
   push:
-    branches: [main]
+    branches: [main, feature/sql-coursework]
   pull_request:
     branches: [main]
   workflow_dispatch:
