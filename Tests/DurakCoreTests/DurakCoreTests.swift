@@ -174,8 +174,8 @@ final class DurakCoreTests: XCTestCase {
         var queue = CircularQueue<Int>(capacity: 2)
         queue.enqueue(0); queue.enqueue(1)
         let hands = [
-            DynamicArray<Card>([Card(id: 0), Card(id: 1), Card(id: 2)]),
-            DynamicArray<Card>([Card(id: 9), Card(id: 10)])
+            DynamicArray<Card>([Card(id: 0), Card(id: 18), Card(id: 2)]),
+            DynamicArray<Card>([Card(id: 9), Card(id: 10), Card(id: 11), Card(id: 12), Card(id: 13), Card(id: 14)])
         ]
         var state = GameState(hands: hands, deck: DynamicArray<Card>(), trump: .hearts,
                               order: queue, transferEnabled: true)
@@ -190,8 +190,8 @@ final class DurakCoreTests: XCTestCase {
         XCTAssertTrue(state.transferVisited.contains(1))
         // The original attacker can transfer back again with another card
         // of the same rank; the attack chain is bounded by hand/round limits.
-        XCTAssertTrue(state.legalMoves().contains(.transfer(Card(id: 1))))
-        state.apply(.transfer(Card(id: 1)))
+        XCTAssertTrue(state.legalMoves().contains(.transfer(Card(id: 18))))
+        state.apply(.transfer(Card(id: 18)))
         XCTAssertEqual(state.attacker, 0)
         XCTAssertEqual(state.defender, 1)
         XCTAssertEqual(state.undefendedCount, 3)
