@@ -20,6 +20,7 @@
 - View: player_game_stats.
 - Indexes: completed game date, participant player ID, and game/move number.
 - Constraints: primary keys, foreign keys, unique constraints, and CHECK constraints.
+- The database file is stored in the app's Application Support directory and is not exposed to other apps.
 
 ## Files
 
