@@ -7,7 +7,7 @@ let package = Package(
     products: [.library(name: "DurakCore", targets: ["DurakCore"])],
     targets: [
         .target(name: "DurakCore", path: "Durak",
-                exclude: ["DurakApp.swift", "Views.swift", "GameViewModel.swift"]),
+                exclude: ["DurakApp.swift", "Views.swift", "GameViewModel.swift", "StatisticsView.swift"]),
         .testTarget(name: "DurakCoreTests", dependencies: ["DurakCore"],
                     path: "Tests/DurakCoreTests")
     ]
