@@ -132,6 +132,11 @@ final class DurakDatabase {
         return result == SQLITE_OK
     }
 
+    // Exposes SQLite's native constraint result to the package's schema tests.
+    func executeForTesting(_ sql: String) -> Bool {
+        execute(sql)
+    }
+
     private func prepare(_ sql: String) -> OpaquePointer? {
         guard let connection else { return nil }
         var statement: OpaquePointer?
