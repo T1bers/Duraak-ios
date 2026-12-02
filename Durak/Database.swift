@@ -145,6 +145,13 @@ final class DurakDatabase {
 
     @discardableResult
     private func ensurePlayer(name: String, type: String) -> Int64? {
+        if type == "human",
+           let existing = prepare("SELECT id FROM players WHERE player_type = 'human' ORDER BY id LIMIT 1;") {
+            let result: Int64? = sqlite3_step(existing) == SQLITE_ROW ? sqlite3_column_int64(existing, 0) : nil
+            sqlite3_finalize(existing)
+            if let result { return result }
+        }
+
         guard let statement = prepare("""
             INSERT INTO players(display_name, player_type) VALUES(?, ?)
             ON CONFLICT(display_name, player_type) DO NOTHING;
