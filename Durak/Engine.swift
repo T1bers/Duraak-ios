@@ -133,8 +133,14 @@ struct GameState: Sendable {
                 let transferRank = attack.rank
                 let isTwoPlayerReturn = order.count == 2
                 let doesNotReturnToOrigin = isTwoPlayerReturn || nextDefender != transferOriginAttacker
+                // In a two-player game the attack may be transferred
+                // back and forth more than once. Each transfer consumes a
+                // same-rank card and the table/hand limit bounds the chain.
+                // In 3–4 player games keep the visited-player guard to avoid
+                // cycling the attack around the table.
+                let mayVisitAgain = isTwoPlayerReturn || !transferVisited.contains(nextDefender)
                 if doesNotReturnToOrigin,
-                   !transferVisited.contains(nextDefender),
+                   mayVisitAgain,
                    hands[nextDefender].count >= table.count + 1 {
                     for card in hands[current] where card.rank == transferRank {
                         moves.append(.transfer(card))
