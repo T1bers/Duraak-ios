@@ -188,7 +188,15 @@ final class DurakCoreTests: XCTestCase {
         XCTAssertEqual(state.defender, 0)
         XCTAssertEqual(state.undefendedCount, 2)
         XCTAssertTrue(state.transferVisited.contains(1))
-        // Prevent an immediate transfer loop back to the player who just transferred.
+        // The original attacker can transfer back again with another card
+        // of the same rank; the attack chain is bounded by hand/round limits.
+        XCTAssertTrue(state.legalMoves().contains(.transfer(Card(id: 1))))
+        state.apply(.transfer(Card(id: 1)))
+        XCTAssertEqual(state.attacker, 0)
+        XCTAssertEqual(state.defender, 1)
+        XCTAssertEqual(state.undefendedCount, 3)
+        // The other player cannot continue because they lack enough cards
+        // to cover the enlarged pile.
         XCTAssertFalse(state.legalMoves().contains { move in
             if case .transfer = move { return true }
             return false
