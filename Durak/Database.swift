@@ -113,7 +113,7 @@ final class DurakDatabase {
     SELECT
         p.id AS player_id,
         p.display_name,
-        COUNT(gp.game_id) AS games_played,
+        COUNT(g.id) AS games_played,
         SUM(CASE WHEN gp.result = 'winner' THEN 1 ELSE 0 END) AS wins,
         SUM(CASE WHEN gp.result = 'durak' THEN 1 ELSE 0 END) AS losses
     FROM players p
@@ -254,7 +254,9 @@ final class DurakDatabase {
                 COALESCE(SUM(CASE WHEN outcome = 'win' THEN 1 ELSE 0 END), 0),
                 COALESCE(SUM(CASE WHEN outcome = 'loss' THEN 1 ELSE 0 END), 0),
                 COALESCE(SUM(CASE WHEN outcome = 'draw' THEN 1 ELSE 0 END), 0),
-                (SELECT COUNT(*) FROM game_moves)
+                (SELECT COUNT(*) FROM game_moves m
+         JOIN games completed_game ON completed_game.id = m.game_id
+         WHERE completed_game.completed_at IS NOT NULL)
             FROM games WHERE completed_at IS NOT NULL;
             """) else { return DatabaseSummary() }
         var value = DatabaseSummary()
