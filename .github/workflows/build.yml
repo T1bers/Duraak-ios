@@ -1,4 +1,8 @@
 name: Test and build unsigned iOS IPA
+
+concurrency:
+  group: durak-ci-${{ github.ref }}
+  cancel-in-progress: true
 on:
   push:
     branches: [main, feature/sql-coursework]
