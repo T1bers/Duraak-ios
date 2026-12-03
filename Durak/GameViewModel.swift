@@ -22,6 +22,8 @@ final class GameVM: ObservableObject {
     private var forceFairNextBotMove = false
     private let database = DurakDatabase.shared
     private var databaseGameID: Int64?
+    private var botNames = Self.availableBotNames.shuffled()
+    private static let availableBotNames = ["[BOT] Ruslan", "[BOT] Shashli", "[BOT] Macan"]
 
     init(players: Int, budget: Double, cheaterMode: Bool = false, playerTimeout: Int = 30, deckSize: Int = 36, transferEnabled: Bool = false, drawOnMoveLimit: Bool = true, throwInScope: ThrowInScope = .neighbors) {
         self.playerCount = players
@@ -52,7 +54,6 @@ final class GameVM: ObservableObject {
 
     func name(_ p: Int) -> String {
         guard p > 0 else { return tr("You") }
-        let botNames = ["[BOT] Ruslan", "[BOT] Shashli", "[BOT] Macan"]
         return p <= botNames.count ? botNames[p - 1] : "[BOT] Bot \(p)"
     }
 
@@ -143,6 +144,7 @@ final class GameVM: ObservableObject {
     }
 
     func restart() {
+        botNames = Self.availableBotNames.shuffled()
         // In Durak, the next opening attack comes from the player immediately
         // after the previous Durak. On a draw, choose a fresh random starter.
         let nextStarter = state.durak.map { ($0 + 1) % playerCount }
