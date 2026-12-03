@@ -4,7 +4,7 @@ import SwiftUI
 final class GameVM: ObservableObject {
     @Published var state: GameState
     @Published var thinking = false
-    @Published var message = "Your turn"
+    @Published var message = tr("Your turn")
     @Published var remainingTime = 0
     // Incremented on replay so GameView can reset and animate a fresh deal.
     @Published private(set) var restartGeneration = 0
@@ -37,7 +37,19 @@ final class GameVM: ObservableObject {
         schedule()
     }
 
-    func name(_ p: Int) -> String { p == 0 ? "You" : "Bot \(p)" }
+    private func tr(_ key: String, _ args: CVarArg...) -> String {
+        let language = UserDefaults.standard.string(forKey: "durak.app.language") ?? "en"
+        let bundle: Bundle
+        if language == "ru", let path = Bundle.main.path(forResource: "ru", ofType: "lproj"), let localizedBundle = Bundle(path: path) {
+            bundle = localizedBundle
+        } else {
+            bundle = .main
+        }
+        let format = bundle.localizedString(forKey: key, value: key, table: nil)
+        return args.isEmpty ? format : String(format: format, locale: Locale(identifier: language), arguments: args)
+    }
+
+    func name(_ p: Int) -> String { p == 0 ? tr("You") : tr("Bot %d", p) }
 
     var canUndo: Bool { !history.isEmpty && !state.over }
 
@@ -55,20 +67,20 @@ final class GameVM: ObservableObject {
         history.push(state)
         if state.playHumanThrowIn(card, by: 0) {
             token += 1
-            message = "You throw in \(card.label)"
+            message = tr("You throw in %@", card.label)
             recordDatabaseMove(actor: 0, action: message, card: card)
             schedule()
             return
         }
         _ = history.pop()
-        message = "You cannot play this card"
+        message = tr("You cannot play this card")
     }
     func humanDefend(_ card: Card) {
         guard state.actor == 0 else { return }
         let index = state.firstUndefended
         let move = Move.defend(index, card)
         guard state.legalMoves().contains(move) else {
-            message = "This card cannot beat the attack"
+            message = tr("This card cannot beat the attack")
             return
         }
         perform(move)
@@ -81,11 +93,11 @@ final class GameVM: ObservableObject {
         history.push(state)
         guard state.playHumanThrowIn(card, by: 0) else {
             _ = history.pop()
-            message = "You cannot throw in this card"
+            message = tr("You cannot throw in this card")
             return
         }
         token += 1
-        message = "You throw in \(card.label)"
+        message = tr("You throw in %@", card.label)
         recordDatabaseMove(actor: 0, action: message, card: card)
         schedule()
     }
@@ -94,7 +106,7 @@ final class GameVM: ObservableObject {
         guard state.actor == 0 else { return }
         let move = Move.transfer(card)
         guard state.legalMoves().contains(move) else {
-            message = "This card cannot transfer the attack"
+            message = tr("This card cannot transfer the attack")
             return
         }
         perform(move)
@@ -107,7 +119,7 @@ final class GameVM: ObservableObject {
         guard state.cheatingTableIndex == tableIndex, state.challengeCheat() else { return }
         token += 1
         forceFairNextBotMove = true
-        message = "Cheating caught! The card was returned."
+        message = tr("Cheating caught! The card was returned.")
         schedule()
     }
 
@@ -117,7 +129,7 @@ final class GameVM: ObservableObject {
         thinking = false
         state = history.pop()
         if let databaseGameID { database.removeMoves(after: state.moveCount, gameID: databaseGameID) }
-        message = "Move undone"
+        message = tr("Move undone")
         schedule()
     }
 
@@ -137,18 +149,18 @@ final class GameVM: ObservableObject {
             throwInScope: throwInScope,
             startingPlayer: nextStarter
         )
-        message = "New game"
+        message = tr("New game")
         databaseGameID = database.startGame(playerCount: playerCount, deckSize: deckSize, transferEnabled: transferEnabled)
         schedule()
     }
 
     private func describe(_ m: Move, by p: Int) -> String {
         switch m {
-        case .attack(let c): return "\(name(p)) attacks with \(c.label)"
-        case .defend(_, let c): return "\(name(p)) beats with \(c.label)"
-        case .transfer(let c): return "\(name(p)) transfers with \(c.label)"
-        case .take: return "\(name(p)) takes the cards"
-        case .pass: return state.defenderTaking ? "\(name(state.defender)) takes the cards" : "All cards beaten"
+        case .attack(let c): return tr("%@ attacks with %@", name(p), c.label)
+        case .defend(_, let c): return tr("%@ beats with %@", name(p), c.label)
+        case .transfer(let c): return tr("%@ transfers with %@", name(p), c.label)
+        case .take: return tr("%@ takes the cards", name(p))
+        case .pass: return state.defenderTaking ? tr("%@ takes the cards", name(state.defender)) : tr("All cards beaten")
         }
     }
 
@@ -204,7 +216,7 @@ final class GameVM: ObservableObject {
                 token += 1
                 state.over = true
                 state.durak = 0
-                message = "Time is up. You lose this game."
+                message = tr("Time is up. You lose this game.")
                 thinking = false
                 finishDatabaseGame()
             }
@@ -220,7 +232,7 @@ final class GameVM: ObservableObject {
         }
 
         thinking = true
-        message = "Bot \(actor) is considering its move…"
+        message = tr("Bot %d is considering its move…", actor)
         let snapshot = state
         let budget = self.budget
 
@@ -263,7 +275,7 @@ final class GameVM: ObservableObject {
 
             thinking = false
             if let cheatCard, state.playCheat(cheatCard, by: actor) {
-                message = "Bot \(actor) added a card…"
+                message = tr("Bot %d added a card…", actor)
                 recordDatabaseMove(actor: actor, action: message, card: cheatCard)
                 token += 1
                 schedule()
@@ -291,19 +303,19 @@ final class GameVM: ObservableObject {
                 // Recover defensively rather than repeatedly scheduling a bot
                 // that cannot make progress.
                 if state.undefendedCount > 0 && state.actor == state.defender {
-                    message = "Bot \(actor) takes the cards"
+                    message = tr("Bot %d takes the cards", actor)
                     state.apply(.take)
                     token += 1
                     schedule()
                 } else if !state.table.isEmpty {
-                    message = "Bot \(actor) passes"
+                    message = tr("Bot %d passes", actor)
                     state.apply(.pass)
                     token += 1
                     schedule()
                 } else {
                     state.over = true
                     state.durak = nil
-                    message = "Game ended because no legal move was available."
+                    message = tr("Game ended because no legal move was available.")
                     finishDatabaseGame()
                 }
             }
