@@ -108,15 +108,11 @@ struct StatisticsView: View {
                         }
                     }
                     .padding(20)
+                    .padding(.bottom, 125)
                 }
             }
             .navigationTitle("Statistics")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }.foregroundColor(Palette.gold)
-                }
-            }
             .toolbarBackground(.hidden, for: .navigationBar)
             .confirmationDialog("Delete all saved game history?", isPresented: $showClearConfirmation, titleVisibility: .visible) {
                 Button("Delete History", role: .destructive) {
