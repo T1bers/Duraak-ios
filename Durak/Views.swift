@@ -66,6 +66,7 @@ struct MenuView: View {
     @State private var benchText = ""
     @State private var running = false
     @State private var showInfo = false
+    @State private var showStats = false
     @State private var cheaterMode = false
     @State private var timeout = 30
     @State private var deck = 36
@@ -171,6 +172,16 @@ struct MenuView: View {
                         .overlay(Capsule().stroke(Color.white.opacity(0.55), lineWidth: 1.2))
                         .shadow(color: Palette.gold.opacity(0.42), radius: 18, y: 5)
                     }
+                    Button {
+                        showStats = true
+                    } label: {
+                        Label("STATISTICS & HISTORY", systemImage: "chart.bar.xaxis")
+                            .font(.system(size: 14, weight: .bold)).tracking(0.8)
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity).frame(height: 50)
+                            .background(Glass.panel, in: Capsule())
+                            .overlay(Capsule().stroke(Palette.gold.opacity(0.42), lineWidth: 1))
+                    }
                     Button("Sorting Test") { showBench = true }
                         .font(.footnote.weight(.medium)).foregroundColor(.white.opacity(0.65))
                 }
@@ -178,6 +189,7 @@ struct MenuView: View {
             }
         }
         .sheet(isPresented: $showInfo) { InfoView() }
+        .sheet(isPresented: $showStats) { StatisticsView() }
         .sheet(isPresented: $showBench) {
             VStack(spacing: 16) {
                 Text("Merge Sort vs Counting Sort").font(.headline)

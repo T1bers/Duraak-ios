@@ -20,6 +20,8 @@ final class GameVM: ObservableObject {
     let throwInScope: ThrowInScope
     private var token = 0
     private var forceFairNextBotMove = false
+    private let database = DurakDatabase.shared
+    private var databaseGameID: Int64?
 
     init(players: Int, budget: Double, cheaterMode: Bool = false, playerTimeout: Int = 30, deckSize: Int = 36, transferEnabled: Bool = false, drawOnMoveLimit: Bool = true, throwInScope: ThrowInScope = .neighbors) {
         self.playerCount = players
@@ -31,6 +33,7 @@ final class GameVM: ObservableObject {
         self.drawOnMoveLimit = drawOnMoveLimit
         self.throwInScope = throwInScope
         self.state = GameState.newGame(players: players, deckSize: deckSize, transferEnabled: transferEnabled, drawOnMoveLimit: drawOnMoveLimit, throwInScope: throwInScope)
+        self.databaseGameID = database.startGame(playerCount: players, deckSize: deckSize, transferEnabled: transferEnabled)
         schedule()
     }
 
@@ -53,6 +56,7 @@ final class GameVM: ObservableObject {
         if state.playHumanThrowIn(card, by: 0) {
             token += 1
             message = "You throw in \(card.label)"
+            recordDatabaseMove(actor: 0, action: message, card: card)
             schedule()
             return
         }
@@ -82,6 +86,7 @@ final class GameVM: ObservableObject {
         }
         token += 1
         message = "You throw in \(card.label)"
+        recordDatabaseMove(actor: 0, action: message, card: card)
         schedule()
     }
 
@@ -111,6 +116,7 @@ final class GameVM: ObservableObject {
         token += 1
         thinking = false
         state = history.pop()
+        if let databaseGameID { database.removeMoves(after: state.moveCount, gameID: databaseGameID) }
         message = "Move undone"
         schedule()
     }
@@ -132,6 +138,7 @@ final class GameVM: ObservableObject {
             startingPlayer: nextStarter
         )
         message = "New game"
+        databaseGameID = database.startGame(playerCount: playerCount, deckSize: deckSize, transferEnabled: transferEnabled)
         schedule()
     }
 
@@ -151,12 +158,35 @@ final class GameVM: ObservableObject {
         message = describe(m, by: actor)
         token += 1
         state.apply(m)
+        recordDatabaseMove(actor: actor, action: message, card: card(for: m))
         schedule()
+    }
+
+    private func card(for move: Move) -> Card? {
+        switch move {
+        case .attack(let card), .transfer(let card): return card
+        case .defend(_, let card): return card
+        case .take, .pass: return nil
+        }
+    }
+
+    private func recordDatabaseMove(actor: Int, action: String, card: Card?) {
+        guard let databaseGameID else { return }
+        database.recordMove(gameID: databaseGameID, moveNumber: state.moveCount,
+                            actorSeat: actor, action: action, cardLabel: card?.label)
+    }
+
+    private func finishDatabaseGame() {
+        guard let databaseGameID else { return }
+        database.finishGame(gameID: databaseGameID, durak: state.durak,
+                            finalCardCounts: state.hands.map { $0.count })
+        self.databaseGameID = nil
     }
 
     private func schedule() {
         guard !state.over else {
             thinking = false
+            finishDatabaseGame()
             return
         }
         let actor = state.actor
@@ -176,6 +206,7 @@ final class GameVM: ObservableObject {
                 state.durak = 0
                 message = "Time is up. You lose this game."
                 thinking = false
+                finishDatabaseGame()
             }
             let moves = state.legalMoves()
             if moves.count == 1, case .pass = moves[0] {
@@ -233,6 +264,7 @@ final class GameVM: ObservableObject {
             thinking = false
             if let cheatCard, state.playCheat(cheatCard, by: actor) {
                 message = "Bot \(actor) added a card…"
+                recordDatabaseMove(actor: actor, action: message, card: cheatCard)
                 token += 1
                 schedule()
                 return
@@ -272,6 +304,7 @@ final class GameVM: ObservableObject {
                     state.over = true
                     state.durak = nil
                     message = "Game ended because no legal move was available."
+                    finishDatabaseGame()
                 }
             }
         }
