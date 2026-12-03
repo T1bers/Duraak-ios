@@ -856,7 +856,7 @@ struct GameView: View {
             let format = bundle.localizedString(forKey: "YOUR TURN  ·  %ds", value: "YOUR TURN  ·  %ds", table: nil)
             return String(format: format, locale: Locale(identifier: language), vm.remainingTime)
         }
-        return vm.thinking ? NSLocalizedString("BOT IS THINKING…", comment: "") : vm.message.uppercased()
+        return vm.thinking ? localizedGameText("BOT IS THINKING…") : vm.message.uppercased()
     }
 
     private var topBar: some View {
@@ -1082,8 +1082,14 @@ struct GameView: View {
         .fixedSize(horizontal: true, vertical: false)
     }
 
+    private func localizedGameText(_ key: String) -> String {
+        let language = UserDefaults.standard.string(forKey: "durak.app.language") ?? "en"
+        guard language == "ru", let path = Bundle.main.path(forResource: "ru", ofType: "lproj"), let bundle = Bundle(path: path) else { return key }
+        return bundle.localizedString(forKey: key, value: key, table: nil)
+    }
+
     private func pill(_ t: String, _ c: Color) -> some View {
-        Text(t.uppercased())
+        Text(localizedGameText(t).uppercased())
             .font(.system(size: verticalSizeClass == .compact ? 10 : 14, weight: .black))
             .tracking(verticalSizeClass == .compact ? 0 : 0.5)
             .lineLimit(1).minimumScaleFactor(0.72)
