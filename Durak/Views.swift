@@ -295,7 +295,7 @@ struct MenuView: View {
                 } label: {
                     VStack(spacing: 5) {
                         Image(systemName: tab.symbol).font(.system(size: 17, weight: .semibold))
-                        Text(tab.rawValue).font(.system(size: 10, weight: .bold))
+                        Text(localized(tab.rawValue)).font(.system(size: 10, weight: .bold))
                     }
                     .foregroundColor(selectedTab == tab ? Palette.navy : .white.opacity(0.68))
                     .frame(maxWidth: .infinity)
@@ -324,6 +324,14 @@ struct MenuView: View {
         .padding(.top, 8)
         .padding(.bottom, 7)
         .background(LinearGradient(colors: [Palette.navy.opacity(0), Palette.navy.opacity(0.96)], startPoint: .top, endPoint: .bottom))
+    }
+
+    private func localized(_ key: String) -> String {
+        let language = UserDefaults.standard.string(forKey: "durak.app.language") ?? "en"
+        guard language == "ru",
+              let path = Bundle.main.path(forResource: "ru", ofType: "lproj"),
+              let bundle = Bundle(path: path) else { return key }
+        return bundle.localizedString(forKey: key, value: key, table: nil)
     }
 
     private func settingsCard<Content: View>(title: String, symbol: String, @ViewBuilder content: () -> Content) -> some View {
