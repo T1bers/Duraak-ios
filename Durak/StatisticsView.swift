@@ -136,12 +136,13 @@ struct StatisticsView: View {
         .preferredColorScheme(.dark)
     }
 
-    private func localized(_ key: String) -> String {
+    private func localized(_ key: String, _ args: CVarArg...) -> String {
         let language = UserDefaults.standard.string(forKey: "durak.app.language") ?? "en"
         guard language == "ru",
               let path = Bundle.main.path(forResource: "ru", ofType: "lproj"),
               let bundle = Bundle(path: path) else { return key }
-        return bundle.localizedString(forKey: key, value: key, table: nil)
+        let format = bundle.localizedString(forKey: key, value: key, table: nil)
+        return args.isEmpty ? format : String(format: format, locale: Locale(identifier: language), arguments: args)
     }
 
     private func refresh() {
