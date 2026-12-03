@@ -16,6 +16,7 @@ struct GameConfig: Identifiable {
 struct RootView: View {
     @State private var config: GameConfig? = nil
     @State private var showSplash = true
+    @AppStorage("durak.app.language") private var appLanguage = "en"
 
     var body: some View {
         ZStack {
@@ -54,6 +55,7 @@ struct RootView: View {
             }
         }
         .animation(.easeInOut(duration: 0.36), value: showSplash)
+        .environment(\.locale, Locale(identifier: appLanguage))
         .preferredColorScheme(.dark)
     }
 }
@@ -139,7 +141,6 @@ struct MenuView: View {
             }
             .preferredColorScheme(.dark)
         }
-        .environment(\.locale, Locale(identifier: appLanguage))
         .preferredColorScheme(.dark)
     }
 
