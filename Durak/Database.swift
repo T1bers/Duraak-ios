@@ -102,8 +102,32 @@ final class DurakDatabase {
         action TEXT NOT NULL,
         card_label TEXT,
         created_at TEXT NOT NULL DEFAULT (datetime('now')),
-        UNIQUE (game_id, move_number)
+        UNIQUE (game_id, move_number),
+        FOREIGN KEY (game_id, actor_seat)
+            REFERENCES game_participants(game_id, seat) ON DELETE CASCADE
     );
+
+    -- Triggers also protect databases created by older app versions, where
+    -- game_moves may not yet have the composite foreign key above.
+    CREATE TRIGGER IF NOT EXISTS validate_game_move_participant_insert
+    BEFORE INSERT ON game_moves
+    WHEN NOT EXISTS (
+        SELECT 1 FROM game_participants
+        WHERE game_id = NEW.game_id AND seat = NEW.actor_seat
+    )
+    BEGIN
+        SELECT RAISE(ABORT, 'move actor must be a participant in the game');
+    END;
+
+    CREATE TRIGGER IF NOT EXISTS validate_game_move_participant_update
+    BEFORE UPDATE OF game_id, actor_seat ON game_moves
+    WHEN NOT EXISTS (
+        SELECT 1 FROM game_participants
+        WHERE game_id = NEW.game_id AND seat = NEW.actor_seat
+    )
+    BEGIN
+        SELECT RAISE(ABORT, 'move actor must be a participant in the game');
+    END;
 
     CREATE INDEX IF NOT EXISTS idx_games_completed_at ON games(completed_at);
     CREATE INDEX IF NOT EXISTS idx_participants_player ON game_participants(player_id);
@@ -114,8 +138,8 @@ final class DurakDatabase {
         p.id AS player_id,
         p.display_name,
         COUNT(g.id) AS games_played,
-        SUM(CASE WHEN gp.result = 'winner' THEN 1 ELSE 0 END) AS wins,
-        SUM(CASE WHEN gp.result = 'durak' THEN 1 ELSE 0 END) AS losses
+        COALESCE(SUM(CASE WHEN g.id IS NOT NULL AND gp.result = 'winner' THEN 1 ELSE 0 END), 0) AS wins,
+        COALESCE(SUM(CASE WHEN g.id IS NOT NULL AND gp.result = 'durak' THEN 1 ELSE 0 END), 0) AS losses
     FROM players p
     LEFT JOIN game_participants gp ON gp.player_id = p.id
     LEFT JOIN games g ON g.id = gp.game_id AND g.completed_at IS NOT NULL
@@ -175,15 +199,21 @@ final class DurakDatabase {
 
     func startGame(playerCount: Int, deckSize: Int, transferEnabled: Bool) -> Int64? {
         guard isReady, (2...4).contains(playerCount), [24, 36].contains(deckSize),
-              let statement = prepare("""
-                INSERT INTO games(player_count, deck_size, transfer_enabled)
-                VALUES(?, ?, ?);
-                """) else { return nil }
+              execute("BEGIN IMMEDIATE;") else { return nil }
+
+        guard let statement = prepare("""
+            INSERT INTO games(player_count, deck_size, transfer_enabled)
+            VALUES(?, ?, ?);
+            """) else {
+            _ = execute("ROLLBACK;")
+            return nil
+        }
         sqlite3_bind_int(statement, 1, Int32(playerCount))
         sqlite3_bind_int(statement, 2, Int32(deckSize))
         sqlite3_bind_int(statement, 3, transferEnabled ? 1 : 0)
         guard sqlite3_step(statement) == SQLITE_DONE, let connection else {
             sqlite3_finalize(statement)
+            _ = execute("ROLLBACK;")
             return nil
         }
         sqlite3_finalize(statement)
@@ -196,17 +226,27 @@ final class DurakDatabase {
                   let participant = prepare("""
                     INSERT INTO game_participants(game_id, player_id, seat)
                     VALUES(?, ?, ?);
-                    """) else { return nil }
+                    """) else {
+                _ = execute("ROLLBACK;")
+                return nil
+            }
             sqlite3_bind_int64(participant, 1, gameID)
             sqlite3_bind_int64(participant, 2, playerID)
             sqlite3_bind_int(participant, 3, Int32(seat))
             let saved = sqlite3_step(participant) == SQLITE_DONE
             sqlite3_finalize(participant)
-            guard saved else { return nil }
+            guard saved else {
+                _ = execute("ROLLBACK;")
+                return nil
+            }
+        }
+
+        guard execute("COMMIT;") else {
+            _ = execute("ROLLBACK;")
+            return nil
         }
         return gameID
     }
-
     func recordMove(gameID: Int64, moveNumber: Int, actorSeat: Int, action: String, cardLabel: String?) {
         guard isReady, moveNumber > 0,
               let statement = prepare("""
@@ -231,34 +271,67 @@ final class DurakDatabase {
     }
 
     func finishGame(gameID: Int64, durak: Int?, finalCardCounts: [Int]) {
-        guard isReady, let connection else { return }
+        guard isReady, (2...4).contains(finalCardCounts.count),
+              durak.map({ (0..<finalCardCounts.count).contains($0) }) ?? true,
+              execute("BEGIN IMMEDIATE;") else { return }
+
+        guard let countStatement = prepare("SELECT COUNT(*) FROM game_participants WHERE game_id = ?;") else {
+            _ = execute("ROLLBACK;")
+            return
+        }
+        sqlite3_bind_int64(countStatement, 1, gameID)
+        let participantCount = sqlite3_step(countStatement) == SQLITE_ROW
+            ? Int(sqlite3_column_int(countStatement, 0)) : -1
+        sqlite3_finalize(countStatement)
+        guard participantCount == finalCardCounts.count else {
+            _ = execute("ROLLBACK;")
+            return
+        }
+
         let outcome = durak == nil ? "draw" : (durak == 0 ? "loss" : "win")
         guard let game = prepare("""
             UPDATE games SET completed_at = datetime('now'), outcome = ?
             WHERE id = ? AND completed_at IS NULL;
-            """) else { return }
+            """) else {
+            _ = execute("ROLLBACK;")
+            return
+        }
         bind(outcome, to: 1, in: game)
         sqlite3_bind_int64(game, 2, gameID)
-        let updated = sqlite3_step(game) == SQLITE_DONE && sqlite3_changes(connection) > 0
+        let updated = sqlite3_step(game) == SQLITE_DONE && sqlite3_changes(connection) == 1
         sqlite3_finalize(game)
-        guard updated else { return }
+        guard updated else {
+            _ = execute("ROLLBACK;")
+            return
+        }
 
         for (seat, cardCount) in finalCardCounts.enumerated() {
             guard let participant = prepare("""
                 UPDATE game_participants
                 SET final_card_count = ?, result = ?
                 WHERE game_id = ? AND seat = ?;
-                """) else { continue }
+                """) else {
+                _ = execute("ROLLBACK;")
+                return
+            }
             sqlite3_bind_int(participant, 1, Int32(max(0, cardCount)))
             let result = durak == nil ? "draw" : (durak == seat ? "durak" : "winner")
             bind(result, to: 2, in: participant)
             sqlite3_bind_int64(participant, 3, gameID)
             sqlite3_bind_int(participant, 4, Int32(seat))
-            sqlite3_step(participant)
+            let saved = sqlite3_step(participant) == SQLITE_DONE && sqlite3_changes(connection) == 1
             sqlite3_finalize(participant)
+            guard saved else {
+                _ = execute("ROLLBACK;")
+                return
+            }
+        }
+
+        guard execute("COMMIT;") else {
+            _ = execute("ROLLBACK;")
+            return
         }
     }
-
     func summary() -> DatabaseSummary {
         guard let statement = prepare("""
             SELECT
