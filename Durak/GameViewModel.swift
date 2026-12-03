@@ -4,7 +4,7 @@ import SwiftUI
 final class GameVM: ObservableObject {
     @Published var state: GameState
     @Published var thinking = false
-    @Published var message = tr("Your turn")
+    @Published var message = "Your turn"
     @Published var remainingTime = 0
     // Incremented on replay so GameView can reset and animate a fresh deal.
     @Published private(set) var restartGeneration = 0
@@ -33,6 +33,7 @@ final class GameVM: ObservableObject {
         self.drawOnMoveLimit = drawOnMoveLimit
         self.throwInScope = throwInScope
         self.state = GameState.newGame(players: players, deckSize: deckSize, transferEnabled: transferEnabled, drawOnMoveLimit: drawOnMoveLimit, throwInScope: throwInScope)
+        self.message = tr("Your turn")
         self.databaseGameID = database.startGame(playerCount: players, deckSize: deckSize, transferEnabled: transferEnabled)
         schedule()
     }
