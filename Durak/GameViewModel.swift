@@ -22,7 +22,7 @@ final class GameVM: ObservableObject {
     private var forceFairNextBotMove = false
     private let database = DurakDatabase.shared
     private var databaseGameID: Int64?
-    private var botNames = Self.availableBotNames.shuffled()
+    private var botNames: [String] = []
     private static let availableBotNames = ["[BOT] Ruslan", "[BOT] Shashli", "[BOT] Macan"]
 
     init(players: Int, budget: Double, cheaterMode: Bool = false, playerTimeout: Int = 30, deckSize: Int = 36, transferEnabled: Bool = false, drawOnMoveLimit: Bool = true, throwInScope: ThrowInScope = .neighbors) {
@@ -34,6 +34,7 @@ final class GameVM: ObservableObject {
         self.transferEnabled = transferEnabled
         self.drawOnMoveLimit = drawOnMoveLimit
         self.throwInScope = throwInScope
+        self.botNames = Self.availableBotNames.shuffled()
         self.state = GameState.newGame(players: players, deckSize: deckSize, transferEnabled: transferEnabled, drawOnMoveLimit: drawOnMoveLimit, throwInScope: throwInScope)
         self.message = tr("Your turn")
         self.databaseGameID = database.startGame(playerCount: players, deckSize: deckSize, transferEnabled: transferEnabled)
