@@ -23,7 +23,7 @@ final class GameVM: ObservableObject {
     private let database = DurakDatabase.shared
     private var databaseGameID: Int64?
     private var botNames: [String] = []
-    private static let availableBotNames = ["[BOT] Ruslan", "[BOT] Shashli", "[BOT] Macan"]
+    private static let availableBotNames = ["Ruslan", "Shashli", "Macan"]
 
     init(players: Int, budget: Double, cheaterMode: Bool = false, playerTimeout: Int = 30, deckSize: Int = 36, transferEnabled: Bool = false, drawOnMoveLimit: Bool = true, throwInScope: ThrowInScope = .neighbors) {
         self.playerCount = players
@@ -55,7 +55,7 @@ final class GameVM: ObservableObject {
 
     func name(_ p: Int) -> String {
         guard p > 0 else { return tr("You") }
-        return p <= botNames.count ? botNames[p - 1] : "[BOT] Bot \(p)"
+        return p <= botNames.count ? tr("[BOT] %@", tr(botNames[p - 1])) : tr("[BOT] Bot %d", p)
     }
 
     func durakLabel(_ player: Int) -> String {
