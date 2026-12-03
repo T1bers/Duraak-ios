@@ -140,8 +140,6 @@
 
 "Players: %d · deck: %d cards · moves: %d" = "Игроков: %d · колода: %d карт · ходов: %d";
 
-"| MONTE CARLO AI BOTS |" = "| БОТЫ MONTE CARLO AI |";
-"MONTE CARLO AI BOTS" = "БОТЫ MONTE CARLO AI";
-"AI %lld" = "ИИ %lld";
+"| MONTE CARLO AI BOTS |" = "| БОТЫ MONTE CARLO AI |";"AI %lld" = "ИИ %lld";
 "Discard pile, %lld cards" = "Сброшенные карты: %lld";
 "When the deck is empty, players who get rid of all their cards leave the game. The last player holding cards loses. In Draw on stalemate mode, a game that reaches 1,000 moves ends in a draw; Classic mode assigns the loss to the player holding the most cards." = "Когда колода заканчивается, игроки, избавившиеся от всех карт, выходят из игры. Последний игрок с картами проигрывает. В режиме «Ничья при пате» игра завершается ничьей после 1000 ходов. В классическом режиме проигрывает игрок, у которого осталось больше всего карт.";
