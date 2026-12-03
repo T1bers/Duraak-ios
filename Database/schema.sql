@@ -36,8 +36,31 @@ CREATE TABLE game_moves (
     action TEXT NOT NULL,
     card_label TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    UNIQUE (game_id, move_number)
+    UNIQUE (game_id, move_number),
+    FOREIGN KEY (game_id, actor_seat)
+        REFERENCES game_participants(game_id, seat) ON DELETE CASCADE
 );
+
+-- These triggers enforce the same rule for databases upgraded from older schemas.
+CREATE TRIGGER IF NOT EXISTS validate_game_move_participant_insert
+BEFORE INSERT ON game_moves
+WHEN NOT EXISTS (
+    SELECT 1 FROM game_participants
+    WHERE game_id = NEW.game_id AND seat = NEW.actor_seat
+)
+BEGIN
+    SELECT RAISE(ABORT, 'move actor must be a participant in the game');
+END;
+
+CREATE TRIGGER IF NOT EXISTS validate_game_move_participant_update
+BEFORE UPDATE OF game_id, actor_seat ON game_moves
+WHEN NOT EXISTS (
+    SELECT 1 FROM game_participants
+    WHERE game_id = NEW.game_id AND seat = NEW.actor_seat
+)
+BEGIN
+    SELECT RAISE(ABORT, 'move actor must be a participant in the game');
+END;
 
 CREATE INDEX idx_games_completed_at ON games(completed_at);
 CREATE INDEX idx_participants_player ON game_participants(player_id);
@@ -46,8 +69,8 @@ CREATE INDEX idx_moves_game_number ON game_moves(game_id, move_number);
 CREATE VIEW player_game_stats AS
 SELECT p.id AS player_id, p.display_name,
        COUNT(g.id) AS games_played,
-       SUM(CASE WHEN g.id IS NOT NULL AND gp.result = 'winner' THEN 1 ELSE 0 END) AS wins,
-       SUM(CASE WHEN g.id IS NOT NULL AND gp.result = 'durak' THEN 1 ELSE 0 END) AS losses
+       COALESCE(SUM(CASE WHEN g.id IS NOT NULL AND gp.result = 'winner' THEN 1 ELSE 0 END), 0) AS wins,
+       COALESCE(SUM(CASE WHEN g.id IS NOT NULL AND gp.result = 'durak' THEN 1 ELSE 0 END), 0) AS losses
 FROM players p
 LEFT JOIN game_participants gp ON gp.player_id = p.id
 LEFT JOIN games g ON g.id = gp.game_id AND g.completed_at IS NOT NULL
