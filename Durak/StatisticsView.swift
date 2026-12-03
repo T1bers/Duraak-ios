@@ -68,9 +68,9 @@ struct StatisticsView: View {
                                 Button("SAVE") {
                                     if database.updateHumanPlayerName(nameDraft) {
                                         playerName = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-                                        notice = "Player name updated."
+                                        notice = localized("Player name updated.")
                                     } else {
-                                        notice = "Enter a name up to 24 characters."
+                                        notice = localized("Enter a name up to 24 characters.")
                                     }
                                 }
                                 .font(.caption.weight(.black)).foregroundColor(Palette.navy)
@@ -136,6 +136,14 @@ struct StatisticsView: View {
         .preferredColorScheme(.dark)
     }
 
+    private func localized(_ key: String) -> String {
+        let language = UserDefaults.standard.string(forKey: "durak.app.language") ?? "en"
+        guard language == "ru",
+              let path = Bundle.main.path(forResource: "ru", ofType: "lproj"),
+              let bundle = Bundle(path: path) else { return key }
+        return bundle.localizedString(forKey: key, value: key, table: nil)
+    }
+
     private func refresh() {
         databaseAvailable = database.isReady
         summary = database.summary()
@@ -179,9 +187,9 @@ struct StatisticsView: View {
 
     private func outcomeTitle(_ outcome: String) -> String {
         switch outcome {
-        case "win": return "Victory"
-        case "loss": return "Defeat"
-        default: return "Draw"
+        case "win": return localized("Victory")
+        case "loss": return localized("Defeat")
+        default: return localized("Draw")
         }
     }
 
