@@ -1130,7 +1130,7 @@ struct GameView: View {
         }
         .frame(width: 48, height: 100)
         .animation(.spring(response: 0.42, dampingFraction: 0.78), value: pile.count)
-        .accessibilityLabel("Discard pile, \(pile.count) cards")
+        .accessibilityLabel(String(format: localizedGameText("Discard pile, %lld cards"), Int64(pile.count)))
     }
 
     private var actionButtons: some View {
