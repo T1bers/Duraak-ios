@@ -916,7 +916,15 @@ struct GameView: View {
             if language == "ru", let path = Bundle.main.path(forResource: "ru", ofType: "lproj"), let localizedBundle = Bundle(path: path) {
                 bundle = localizedBundle
             } else { bundle = .main }
-            let format = bundle.localizedString(forKey: "YOUR TURN  ·  %ds", value: "YOUR TURN  ·  %ds", table: nil)
+            // Do not ask the main bundle for English text: the app's
+            // base localization can be Russian even when the in-app language
+            // selector is set to English.
+            let format: String
+            if language == "ru" {
+                format = bundle.localizedString(forKey: "YOUR TURN  ·  %ds", value: "ВАШ ХОД  ·  %ds", table: nil)
+            } else {
+                format = "YOUR TURN  ·  %ds"
+            }
             return String(format: format, locale: Locale(identifier: language), vm.remainingTime)
         }
         if vm.thinking {
