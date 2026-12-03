@@ -60,13 +60,27 @@ struct RootView: View {
 
 struct MenuView: View {
     var onStart: (Int, Double, Bool, Int, Int, Bool, Bool, ThrowInScope) -> Void
+
+    private enum MenuTab: String, CaseIterable {
+        case home = "Main"
+        case statistics = "Statistics"
+        case misc = "Misc"
+
+        var symbol: String {
+            switch self {
+            case .home: return "house.fill"
+            case .statistics: return "chart.bar.xaxis"
+            case .misc: return "square.grid.2x2.fill"
+            }
+        }
+    }
+
+    @State private var selectedTab: MenuTab = .home
     @State private var opponents = 2
     @State private var level = 1
     @State private var showBench = false
     @State private var benchText = ""
     @State private var running = false
-    @State private var showInfo = false
-    @State private var showStats = false
     @State private var cheaterMode = false
     @State private var timeout = 30
     @State private var deck = 36
@@ -77,134 +91,243 @@ struct MenuView: View {
     var body: some View {
         ZStack {
             Table.background
-            ScrollView(showsIndicators: false) {
-                VStack(spacing: 22) {
-                    Color.clear.frame(height: 145).overlay {
-                        VStack(spacing: 2) {
-                            ZStack {
-                                Image(systemName: "crown.fill")
-                                    .font(.system(size: 26))
-                                    .foregroundStyle(Palette.gold)
-                                    .offset(y: -37)
-                                Text("♠")
-                                    .font(.system(size: 42, weight: .black))
-                                    .foregroundStyle(Palette.gold)
-                                    .frame(width: 70, height: 70)
-                                    .background(Circle().fill(Color.black.opacity(0.8)))
-                                    .overlay(Circle().stroke(Palette.gold, lineWidth: 3))
-                                    .shadow(color: Palette.gold.opacity(0.75), radius: 18)
-                            }
-                            Text("DURAK")
-                                .font(.system(size: 43, weight: .black, design: .serif))
-                                .tracking(3)
-                                .foregroundStyle(LinearGradient(colors: [.white, Color(red: 0.65, green: 0.68, blue: 0.78)], startPoint: .top, endPoint: .bottom))
-                                .shadow(color: .white.opacity(0.25), radius: 8)
-                            Text("| MONTE CARLO AI BOTS |")
-                                .font(.system(size: 12, weight: .bold))
-                                .tracking(3)
-                                .foregroundColor(Palette.gold)
-                        }
-                    }
-
-                    VStack(alignment: .leading, spacing: 17) {
-                        HStack {
-                            Image(systemName: "slider.horizontal.3").foregroundColor(Palette.gold)
-                            Text("GAME SETTINGS").font(.system(size: 19, weight: .bold)).tracking(1)
-                                .foregroundColor(.white)
-                            Spacer()
-                            Button { showInfo = true } label: {
-                                Image(systemName: "info.circle").font(.system(size: 22)).foregroundColor(.white)
-                            }
-                        }
-                        settingLabel("Opponents")
-                        Picker("Opponents", selection: $opponents) {
-                            Text("1").tag(1); Text("2").tag(2); Text("3").tag(3)
-                        }.pickerStyle(.segmented)
-                        settingLabel("Difficulty")
-                        Picker("Difficulty", selection: $level) {
-                            Text("Easy").tag(0); Text("Medium").tag(1); Text("Hard").tag(2)
-                        }.pickerStyle(.segmented)
-
-                        Divider().overlay(Color.white.opacity(0.12))
-                        toggleRow("Cheater bots", subtitle: "Occasional hidden illegal moves", value: $cheaterMode)
-                        Divider().overlay(Color.white.opacity(0.12))
-                        menuRow("Deck size") {
-                            Picker("Deck size", selection: $deck) {
-                                Text("24 cards").tag(24); Text("36 cards").tag(36)
-                            }.pickerStyle(.menu).tint(Palette.gold)
-                        }
-                        Divider().overlay(Color.white.opacity(0.12))
-                        toggleRow("Transfer Durak", subtitle: "Allow transferring an attack", value: $transferMode)
-                        Divider().overlay(Color.white.opacity(0.12))
-                        menuRow("Attackers") {
-                            Picker("Attackers", selection: $throwInScope) {
-                                Text("Neighbors").tag(ThrowInScope.neighbors); Text("All players").tag(ThrowInScope.all)
-                            }.pickerStyle(.menu).tint(Palette.gold)
-                        }
-                        Divider().overlay(Color.white.opacity(0.12))
-                        menuRow("Ending rule") {
-                            Picker("Ending rule", selection: $drawOnMoveLimit) {
-                                Text("Draw on stalemate").tag(true); Text("Classic").tag(false)
-                            }.pickerStyle(.menu).tint(Palette.gold)
-                        }
-                        Divider().overlay(Color.white.opacity(0.12))
-                        menuRow("Your turn limit") {
-                            Picker("Turn limit", selection: $timeout) {
-                                Text("15 sec").tag(15); Text("30 sec").tag(30); Text("60 sec").tag(60)
-                            }.pickerStyle(.menu).tint(Palette.gold)
-                        }
-                    }
-                    .padding(20)
-                    .background(Glass.panel, in: RoundedRectangle(cornerRadius: 27))
-                    .overlay(RoundedRectangle(cornerRadius: 27).stroke(Color.white.opacity(0.13), lineWidth: 1))
-                    .shadow(color: .black.opacity(0.45), radius: 24, y: 12)
-
-                    Button {
-                        onStart(opponents + 1, [0.15, 0.5, 0.9][level], cheaterMode, timeout, deck, transferMode, drawOnMoveLimit, throwInScope)
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "suit.spade.fill").font(.title2)
-                            Text("START GAME").font(.system(size: 20, weight: .black)).tracking(1)
-                        }
-                        .foregroundColor(Color(red: 0.12, green: 0.10, blue: 0.08))
-                        .frame(maxWidth: .infinity).frame(height: 62)
-                        .background(LinearGradient(colors: [Color(red: 1.0, green: 0.88, blue: 0.55), Color(red: 0.88, green: 0.57, blue: 0.17)], startPoint: .top, endPoint: .bottom), in: Capsule())
-                        .overlay(Capsule().stroke(Color.white.opacity(0.55), lineWidth: 1.2))
-                        .shadow(color: Palette.gold.opacity(0.42), radius: 18, y: 5)
-                    }
-                    Button {
-                        showStats = true
-                    } label: {
-                        Label("STATISTICS & HISTORY", systemImage: "chart.bar.xaxis")
-                            .font(.system(size: 14, weight: .bold)).tracking(0.8)
-                            .foregroundColor(.white)
-                            .frame(maxWidth: .infinity).frame(height: 50)
-                            .background(Glass.panel, in: Capsule())
-                            .overlay(Capsule().stroke(Palette.gold.opacity(0.42), lineWidth: 1))
-                    }
-                    Button("Sorting Test") { showBench = true }
-                        .font(.footnote.weight(.medium)).foregroundColor(.white.opacity(0.65))
+            Group {
+                switch selectedTab {
+                case .home: mainMenu
+                case .statistics: StatisticsView()
+                case .misc: miscMenu
                 }
-                .padding(.horizontal, 22).padding(.top, 14).padding(.bottom, 28)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .sheet(isPresented: $showInfo) { InfoView() }
-        .sheet(isPresented: $showStats) { StatisticsView() }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            floatingTabBar
+        }
         .sheet(isPresented: $showBench) {
-            VStack(spacing: 16) {
-                Text("Merge Sort vs Counting Sort").font(.headline)
-                ScrollView { Text(benchText).font(.system(.body, design: .monospaced)).frame(maxWidth: .infinity, alignment: .leading) }
-                Button(running ? "Testing…" : "Run Test") {
-                    running = true
-                    Task {
-                        let t = await Task.detached { Bench.run() }.value
-                        benchText = t
-                        running = false
+            NavigationStack {
+                VStack(spacing: 16) {
+                    Text("Merge Sort vs Counting Sort").font(.headline).foregroundColor(.white)
+                    ScrollView {
+                        Text(benchText.isEmpty ? "Run the benchmark to compare the sorting algorithms." : benchText)
+                            .font(.system(.body, design: .monospaced))
+                            .foregroundColor(.white)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                }.disabled(running)
-            }.padding().preferredColorScheme(.dark)
+                    Button(running ? "Testing…" : "Run Test") {
+                        running = true
+                        Task {
+                            let result = await Task.detached { Bench.run() }.value
+                            await MainActor.run {
+                                benchText = result
+                                running = false
+                            }
+                        }
+                    }
+                    .disabled(running)
+                    .buttonStyle(.borderedProminent)
+                    .tint(Palette.gold)
+                }
+                .padding()
+                .background(Table.background)
+                .toolbar {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Done") { showBench = false }.foregroundColor(Palette.gold)
+                    }
+                }
+            }
+            .preferredColorScheme(.dark)
         }
         .preferredColorScheme(.dark)
+    }
+
+    private var mainMenu: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 20) {
+                Color.clear.frame(height: 132).overlay {
+                    VStack(spacing: 2) {
+                        ZStack {
+                            Image(systemName: "crown.fill")
+                                .font(.system(size: 26))
+                                .foregroundStyle(Palette.gold)
+                                .offset(y: -37)
+                            Text("♠")
+                                .font(.system(size: 42, weight: .black))
+                                .foregroundStyle(Palette.gold)
+                                .frame(width: 70, height: 70)
+                                .background(Circle().fill(Color.black.opacity(0.8)))
+                                .overlay(Circle().stroke(Palette.gold, lineWidth: 3))
+                                .shadow(color: Palette.gold.opacity(0.75), radius: 18)
+                        }
+                        Text("DURAK")
+                            .font(.system(size: 43, weight: .black, design: .serif))
+                            .tracking(3)
+                            .foregroundStyle(LinearGradient(colors: [.white, Color(red: 0.65, green: 0.68, blue: 0.78)], startPoint: .top, endPoint: .bottom))
+                            .shadow(color: .white.opacity(0.25), radius: 8)
+                        Text("| MONTE CARLO AI BOTS |")
+                            .font(.system(size: 12, weight: .bold))
+                            .tracking(3)
+                            .foregroundColor(Palette.gold)
+                    }
+                }
+
+                settingsCard(title: "GAME SETTINGS", symbol: "slider.horizontal.3") {
+                    menuRow("Deck size") {
+                        Picker("Deck size", selection: $deck) {
+                            Text("24 cards").tag(24)
+                            Text("36 cards").tag(36)
+                        }.pickerStyle(.menu).tint(Palette.gold)
+                    }
+                    Divider().overlay(Color.white.opacity(0.12))
+                    toggleRow("Transfer Durak", subtitle: "Allow transferring an attack", value: $transferMode)
+                    Divider().overlay(Color.white.opacity(0.12))
+                    menuRow("Attackers") {
+                        Picker("Attackers", selection: $throwInScope) {
+                            Text("Neighbors").tag(ThrowInScope.neighbors)
+                            Text("All players").tag(ThrowInScope.all)
+                        }.pickerStyle(.menu).tint(Palette.gold)
+                    }
+                    Divider().overlay(Color.white.opacity(0.12))
+                    menuRow("Ending rule") {
+                        Picker("Ending rule", selection: $drawOnMoveLimit) {
+                            Text("Draw on stalemate").tag(true)
+                            Text("Classic").tag(false)
+                        }.pickerStyle(.menu).tint(Palette.gold)
+                    }
+                    Divider().overlay(Color.white.opacity(0.12))
+                    menuRow("Your turn limit") {
+                        Picker("Turn limit", selection: $timeout) {
+                            Text("15 sec").tag(15)
+                            Text("30 sec").tag(30)
+                            Text("60 sec").tag(60)
+                        }.pickerStyle(.menu).tint(Palette.gold)
+                    }
+                }
+
+                settingsCard(title: "BOT SETTINGS", symbol: "cpu") {
+                    settingLabel("Number of opponents")
+                    Picker("Opponents", selection: $opponents) {
+                        Text("1").tag(1)
+                        Text("2").tag(2)
+                        Text("3").tag(3)
+                    }.pickerStyle(.segmented)
+                    settingLabel("AI difficulty")
+                    Picker("Difficulty", selection: $level) {
+                        Text("Easy").tag(0)
+                        Text("Medium").tag(1)
+                        Text("Hard").tag(2)
+                    }.pickerStyle(.segmented)
+                    Divider().overlay(Color.white.opacity(0.12))
+                    toggleRow("Cheater bots", subtitle: "Occasional hidden illegal moves", value: $cheaterMode)
+                }
+
+                Button {
+                    onStart(opponents + 1, [0.15, 0.5, 0.9][level], cheaterMode, timeout, deck, transferMode, drawOnMoveLimit, throwInScope)
+                } label: {
+                    HStack(spacing: 12) {
+                        Image(systemName: "suit.spade.fill").font(.title2)
+                        Text("START GAME").font(.system(size: 20, weight: .black)).tracking(1)
+                    }
+                    .foregroundColor(Color(red: 0.12, green: 0.10, blue: 0.08))
+                    .frame(maxWidth: .infinity).frame(height: 62)
+                    .background(LinearGradient(colors: [Color(red: 1.0, green: 0.88, blue: 0.55), Color(red: 0.88, green: 0.57, blue: 0.17)], startPoint: .top, endPoint: .bottom), in: Capsule())
+                    .overlay(Capsule().stroke(Color.white.opacity(0.55), lineWidth: 1.2))
+                    .shadow(color: Palette.gold.opacity(0.42), radius: 18, y: 5)
+                }
+                .padding(.top, 2)
+            }
+            .padding(.horizontal, 22)
+            .padding(.top, 14)
+            .padding(.bottom, 24)
+        }
+    }
+
+    private var miscMenu: some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 18) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("MORE").font(.caption.weight(.bold)).tracking(2).foregroundColor(Palette.gold)
+                    Text("Miscellaneous").font(.system(size: 32, weight: .black, design: .rounded)).foregroundColor(.white)
+                    Text("Rules, help and developer tools").font(.subheadline).foregroundColor(.white.opacity(0.55))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 34)
+
+                Button { selectedTab = .misc; showInfoScreen = true } label: {
+                    miscRow("Rules & How to Play", subtitle: "Learn the rules, attacks and defenses", symbol: "book.closed.fill")
+                }
+                Button { showBench = true } label: {
+                    miscRow("Sorting Benchmark", subtitle: "Compare Merge Sort and Counting Sort", symbol: "chart.xyaxis.line")
+                }
+            }
+            .padding(.horizontal, 22)
+            .padding(.bottom, 28)
+        }
+        .sheet(isPresented: $showInfoScreen) { InfoView() }
+    }
+
+    @State private var showInfoScreen = false
+
+    private var floatingTabBar: some View {
+        HStack(spacing: 5) {
+            ForEach(MenuTab.allCases, id: \.self) { tab in
+                Button {
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.82)) { selectedTab = tab }
+                } label: {
+                    VStack(spacing: 5) {
+                        Image(systemName: tab.symbol).font(.system(size: 17, weight: .semibold))
+                        Text(tab.rawValue).font(.system(size: 10, weight: .bold))
+                    }
+                    .foregroundColor(selectedTab == tab ? Palette.navy : .white.opacity(0.68))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 11)
+                    .background {
+                        if selectedTab == tab {
+                            Capsule().fill(LinearGradient(colors: [Palette.paleGold, Palette.gold], startPoint: .top, endPoint: .bottom))
+                        }
+                    }
+                    .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(6)
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay(Capsule().stroke(Color.white.opacity(0.16), lineWidth: 1))
+        .shadow(color: .black.opacity(0.35), radius: 18, y: 8)
+        .padding(.horizontal, 28)
+        .padding(.top, 8)
+        .padding(.bottom, 7)
+        .background(LinearGradient(colors: [Palette.navy.opacity(0), Palette.navy.opacity(0.96)], startPoint: .top, endPoint: .bottom))
+    }
+
+    private func settingsCard<Content: View>(title: String, symbol: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 10) {
+                Image(systemName: symbol).foregroundColor(Palette.gold)
+                Text(title).font(.system(size: 18, weight: .bold)).tracking(1).foregroundColor(.white)
+            }
+            content()
+        }
+        .padding(20)
+        .background(Glass.panel, in: RoundedRectangle(cornerRadius: 25))
+        .overlay(RoundedRectangle(cornerRadius: 25).stroke(Color.white.opacity(0.13), lineWidth: 1))
+        .shadow(color: .black.opacity(0.38), radius: 22, y: 10)
+    }
+
+    private func miscRow(_ title: String, subtitle: String, symbol: String) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: symbol).font(.title3).foregroundColor(Palette.gold).frame(width: 34)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title).font(.system(size: 16, weight: .semibold)).foregroundColor(.white)
+                Text(subtitle).font(.caption).foregroundColor(.white.opacity(0.5))
+            }
+            Spacer()
+            Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundColor(.white.opacity(0.4))
+        }
+        .padding(17)
+        .background(Glass.panel, in: RoundedRectangle(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.white.opacity(0.1), lineWidth: 1))
+        .contentShape(RoundedRectangle(cornerRadius: 18))
     }
 
     private func settingLabel(_ title: String) -> some View {
