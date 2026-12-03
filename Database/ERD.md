@@ -34,7 +34,7 @@ erDiagram
         INTEGER id PK
         INTEGER game_id FK
         INTEGER move_number
-        INTEGER actor_seat
+        INTEGER actor_seat FK
         TEXT action
         TEXT card_label
         TEXT created_at
@@ -45,7 +45,7 @@ erDiagram
 
 - One player can participate in many games; each participant row belongs to one player.
 - One game contains 2–4 participant rows; each participant row belongs to one game.
-- One game can record many moves; each move belongs to exactly one game.
+- One game can record many moves; each move belongs to exactly one game and its actor seat must reference a participant in that same game.
 - game_participants resolves the many-to-many relationship between players and games.
 
 ## Business rules
@@ -55,5 +55,6 @@ erDiagram
 3. A seat number is between 0 and 3; seat 0 is the human player.
 4. Each player can occupy only one seat in a particular game.
 5. A move number is positive and unique inside one game.
-6. Deleting a game cascades to its participant and move records.
-7. Only completed games are included in the statistics dashboard.
+6. Every move's (game_id, actor_seat) pair must reference an existing game participant; database triggers preserve this rule for older database files too.
+7. Deleting a game cascades to its participant and move records.
+8. Only completed games are included in the statistics dashboard.
