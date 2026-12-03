@@ -838,12 +838,25 @@ struct GameView: View {
     }
 
     private var statusPill: some View {
-        Text(vm.state.actor == 0 && !vm.state.over ? "YOUR TURN  ·  \(vm.remainingTime)s" : (vm.thinking ? "BOT IS THINKING…" : vm.message.uppercased()))
+        Text(gameStatusText)
             .font(.system(size: verticalSizeClass == .compact ? 9 : 13, weight: .bold)).tracking(verticalSizeClass == .compact ? 0.3 : 1)
             .foregroundColor(Palette.paleGold).lineLimit(1).minimumScaleFactor(0.72)
             .padding(.horizontal, 16).padding(.vertical, verticalSizeClass == .compact ? 6 : 8)
             .background(Glass.panel, in: Capsule())
             .overlay(Capsule().stroke(Palette.gold.opacity(0.32), lineWidth: 1))
+    }
+
+    private var gameStatusText: String {
+        if vm.state.actor == 0 && !vm.state.over {
+            let language = UserDefaults.standard.string(forKey: "durak.app.language") ?? "en"
+            let bundle: Bundle
+            if language == "ru", let path = Bundle.main.path(forResource: "ru", ofType: "lproj"), let localizedBundle = Bundle(path: path) {
+                bundle = localizedBundle
+            } else { bundle = .main }
+            let format = bundle.localizedString(forKey: "YOUR TURN  ·  %ds", value: "YOUR TURN  ·  %ds", table: nil)
+            return String(format: format, locale: Locale(identifier: language), vm.remainingTime)
+        }
+        return vm.thinking ? NSLocalizedString("BOT IS THINKING…", comment: "") : vm.message.uppercased()
     }
 
     private var topBar: some View {
@@ -1317,7 +1330,7 @@ struct GameView: View {
         return ZStack {
             Color.black.opacity(0.6).ignoresSafeArea()
             VStack(spacing: 16) {
-                Text(title).font(.title.bold()).foregroundColor(.white)
+                Text(LocalizedStringKey(title)).font(.title.bold()).foregroundColor(.white)
                 if let d = d, d != 0 { Text("Durak: AI \(d)").foregroundColor(.white.opacity(0.85)) }
                 Button { vm.restart() } label: { pill("Play Again", .yellow) }
                 Button { onExit() } label: { pill("Main Menu", .white) }
