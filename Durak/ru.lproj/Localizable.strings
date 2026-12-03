@@ -127,3 +127,13 @@
 "Draw 🤝" = "Ничья 🤝";
 "Durak: AI %d" = "Дурак: бот %d";
 "Profile: %@" = "Профиль: %@";
+
+"Turn limit" = "Лимит времени";
+"Opponents" = "Соперники";
+"Difficulty" = "Сложность";
+"Language" = "Язык";
+"%@ is considering its move…" = "%@ обдумывает ход…";
+"%@ added a card…" = "%@ подкинул карту…";
+"%@ passes" = "%@ пасует";
+"Durak: %@" = "Дурак: %@";
+"%d players · %d-card deck · %d moves" = "%d игрока · колода %d карт · %d ходов";
