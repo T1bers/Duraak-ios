@@ -58,6 +58,12 @@ final class GameVM: ObservableObject {
         return p <= botNames.count ? tr("[BOT] %@", tr(botNames[p - 1])) : tr("[BOT] Bot %d", p)
     }
 
+    /// Asset catalog image for the bot currently assigned to this seat.
+    func avatarAssetName(_ p: Int) -> String {
+        guard p > 0, p <= botNames.count else { return "shashli" }
+        return botNames[p - 1].lowercased()
+    }
+
     func durakLabel(_ player: Int) -> String {
         tr("Durak: %@", name(player))
     }
