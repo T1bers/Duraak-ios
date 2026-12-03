@@ -64,6 +64,37 @@ final class DurakDatabaseTests: XCTestCase {
         XCTAssertEqual(database.summary().gamesPlayed, 0)
     }
 
+    func testMoveMustBelongToARealParticipantInThatGame() {
+        let database = DurakDatabase(path: ":memory:")
+        guard let gameID = database.startGame(playerCount: 2, deckSize: 36, transferEnabled: false) else {
+            XCTFail("A valid game should be inserted")
+            return
+        }
+
+        database.recordMove(gameID: gameID, moveNumber: 1, actorSeat: 3,
+                            action: "Invalid actor", cardLabel: nil)
+        database.recordMove(gameID: gameID, moveNumber: 1, actorSeat: 1,
+                            action: "Valid bot move", cardLabel: nil)
+        database.finishGame(gameID: gameID, durak: 1, finalCardCounts: [0, 2])
+
+        XCTAssertEqual(database.summary().totalMoves, 1)
+        XCTAssertEqual(database.history().first?.moves, 1)
+    }
+
+    func testFinishGameRejectsIncompleteParticipantResultsWithoutPartialCompletion() {
+        let database = DurakDatabase(path: ":memory:")
+        guard let gameID = database.startGame(playerCount: 2, deckSize: 24, transferEnabled: false) else {
+            XCTFail("A valid game should be inserted")
+            return
+        }
+
+        database.finishGame(gameID: gameID, durak: 1, finalCardCounts: [0])
+        XCTAssertTrue(database.history().isEmpty)
+
+        database.finishGame(gameID: gameID, durak: 1, finalCardCounts: [0, 3])
+        XCTAssertEqual(database.history().count, 1)
+    }
+
     func testUndoRemovesMovesAfterRestoredMoveNumber() {
         let database = DurakDatabase(path: ":memory:")
         guard let gameID = database.startGame(playerCount: 2, deckSize: 24, transferEnabled: true) else {
