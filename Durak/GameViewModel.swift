@@ -55,7 +55,31 @@ final class GameVM: ObservableObject {
 
     func name(_ p: Int) -> String {
         guard p > 0 else { return tr("You") }
-        return p <= botNames.count ? tr("[BOT] %@", tr(botNames[p - 1])) : tr("[BOT] Bot %d", p)
+
+        // Keep bot labels deterministic in both languages. The generic
+        // localization lookup previously allowed Russian bot labels to leak
+        // into the English game screen when the language changed.
+        let language = UserDefaults.standard.string(forKey: "durak.app.language") ?? "en"
+        let prefix = language == "ru" ? "[БОТ]" : "[BOT]"
+
+        guard p <= botNames.count else {
+            let fallback = language == "ru" ? "Бот" : "Bot"
+            return "\(prefix) \(fallback) \(p)"
+        }
+
+        let englishName = botNames[p - 1]
+        let displayName: String
+        if language == "ru" {
+            switch englishName {
+            case "Ruslan": displayName = "Руслан"
+            case "Shashli": displayName = "Шашли"
+            case "Macan": displayName = "Макан"
+            default: displayName = englishName
+            }
+        } else {
+            displayName = englishName
+        }
+        return "\(prefix) \(displayName)"
     }
 
     /// Asset catalog image for the bot currently assigned to this seat.
