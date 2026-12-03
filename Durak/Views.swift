@@ -981,6 +981,9 @@ struct GameView: View {
                                 .scaledToFill()
                                 .frame(width: avatarSize, height: avatarSize)
                                 .clipShape(Circle())
+                                // Macan's source artwork has a thin pale rim at its edge.
+                                // Slightly crop only that avatar so it matches the others.
+                                .scaleEffect(vm.avatarAssetName(p) == "macan" ? 1.06 : 1.0)
                         }
                         Circle().stroke(active ? Palette.gold : Color.white.opacity(0.18), lineWidth: active ? 2.5 : 1)
                             .frame(width: avatarSize, height: avatarSize)
