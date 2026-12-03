@@ -179,3 +179,27 @@
 "Main Menu" = "Главное меню";
 "Player name updated." = "Имя игрока обновлено.";
 "Enter a name up to 24 characters." = "Введите имя длиной не более 24 символов.";
+
+"YOUR DURAK RECORD" = "ВАША ИСТОРИЯ В ДУРАКА";
+"Your completed games are saved on this device." = "Завершённые игры сохраняются на этом устройстве.";
+"Local database could not be opened." = "Не удалось открыть локальную базу данных.";
+"TOTAL MOVES" = "ВСЕГО ХОДОВ";
+"PLAYER PROFILE" = "ПРОФИЛЬ ИГРОКА";
+"Profile: %@" = "Профиль: %@";
+"MATCH HISTORY" = "ИСТОРИЯ МАТЧЕЙ";
+"No completed games yet" = "Завершённых игр пока нет";
+"Finish a game and it will appear here." = "Завершите игру, и она появится здесь.";
+"Delete all saved game history?" = "Удалить всю сохранённую историю игр?";
+"Delete History" = "Удалить историю";
+"This deletes saved games and their move records from this device." = "Это удалит сохранённые игры и записи ходов с этого устройства.";
+"Statistics" = "Статистика";
+"Player name" = "Имя игрока";
+"SAVE" = "СОХРАНИТЬ";
+"CLEAR" = "ОЧИСТИТЬ";
+"GAMES" = "ИГРЫ";
+"WIN RATE" = "ПРОЦЕНТ ПОБЕД";
+"WINS" = "ПОБЕДЫ";
+"LOSSES" = "ПОРАЖЕНИЯ";
+"Victory" = "Победа";
+"Defeat" = "Поражение";
+"Draw" = "Ничья";
