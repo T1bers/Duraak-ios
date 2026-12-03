@@ -175,7 +175,7 @@ struct StatisticsView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(outcomeTitle(game.outcome)).font(.subheadline.weight(.bold)).foregroundColor(.white)
                 Text(game.date).font(.caption).foregroundColor(.white.opacity(0.5))
-                Text("\(game.playerCount) players · \(game.deckSize)-card deck · \(game.moves) moves")
+                Text(String(format: localized("%d players · %d-card deck · %d moves"), game.playerCount, game.deckSize, game.moves)) players · \(game.deckSize)-card deck · \(game.moves) moves")
                     .font(.caption2).foregroundColor(.white.opacity(0.55))
             }
             Spacer(minLength: 4)
