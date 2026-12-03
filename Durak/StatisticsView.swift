@@ -20,17 +20,17 @@ struct StatisticsView: View {
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: 20) {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("YOUR DURAK RECORD")
+                            Text(localized("YOUR DURAK RECORD"))
                                 .font(.system(size: 12, weight: .bold)).tracking(2)
                                 .foregroundColor(Palette.gold)
-                            Text("Statistics").font(.system(size: 32, weight: .black, design: .rounded))
+                            Text(localized("Statistics")).font(.system(size: 32, weight: .black, design: .rounded))
                                 .foregroundColor(.white)
-                            Text("Your completed games are saved on this device.")
+                            Text(localized("Your completed games are saved on this device."))
                                 .font(.subheadline).foregroundColor(.white.opacity(0.58))
                         }
 
                         if !databaseAvailable {
-                            Label("Local database could not be opened.", systemImage: "exclamationmark.triangle.fill")
+                            Label(localized("Local database could not be opened."), systemImage: "exclamationmark.triangle.fill")
                                 .font(.subheadline).foregroundColor(.orange)
                                 .padding(14).frame(maxWidth: .infinity, alignment: .leading)
                                 .background(Glass.panel, in: RoundedRectangle(cornerRadius: 16))
@@ -45,7 +45,7 @@ struct StatisticsView: View {
 
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("TOTAL MOVES").font(.caption.weight(.bold)).tracking(1).foregroundColor(.white.opacity(0.55))
+                                Text(localized("TOTAL MOVES")).font(.caption.weight(.bold)).tracking(1).foregroundColor(.white.opacity(0.55))
                                 Text("\(summary.totalMoves)").font(.title2.bold()).foregroundColor(.white)
                             }
                             Spacer()
@@ -57,15 +57,15 @@ struct StatisticsView: View {
                         .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.white.opacity(0.10), lineWidth: 1))
 
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("PLAYER PROFILE").font(.caption.weight(.bold)).tracking(1.4).foregroundColor(Palette.gold)
+                            Text(localized("PLAYER PROFILE")).font(.caption.weight(.bold)).tracking(1.4).foregroundColor(Palette.gold)
                             HStack(spacing: 10) {
-                                TextField("Player name", text: $nameDraft)
+                                TextField(localized("Player name"), text: $nameDraft)
                                     .textInputAutocapitalization(.words)
                                     .autocorrectionDisabled()
                                     .padding(12)
                                     .background(Color.black.opacity(0.25), in: RoundedRectangle(cornerRadius: 12))
                                     .foregroundColor(.white)
-                                Button("SAVE") {
+                                Button(localized("SAVE")) {
                                     if database.updateHumanPlayerName(nameDraft) {
                                         playerName = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
                                         notice = localized("Player name updated.")
@@ -77,7 +77,7 @@ struct StatisticsView: View {
                                 .padding(.horizontal, 14).padding(.vertical, 13)
                                 .background(Palette.gold, in: Capsule())
                             }
-                            Text("Profile: \(playerName)").font(.caption).foregroundColor(.white.opacity(0.48))
+                            Text(String(format: localized("Profile: %@"), playerName)).font(.caption).foregroundColor(.white.opacity(0.48))
                         }
                         .padding(16)
                         .background(Glass.panel, in: RoundedRectangle(cornerRadius: 18))
@@ -85,17 +85,17 @@ struct StatisticsView: View {
 
                         VStack(alignment: .leading, spacing: 12) {
                             HStack {
-                                Text("MATCH HISTORY").font(.caption.weight(.bold)).tracking(1.4).foregroundColor(Palette.gold)
+                                Text(localized("MATCH HISTORY")).font(.caption.weight(.bold)).tracking(1.4).foregroundColor(Palette.gold)
                                 Spacer()
-                                Button("CLEAR") { showClearConfirmation = true }
+                                Button(localized("CLEAR")) { showClearConfirmation = true }
                                     .font(.caption.weight(.bold)).foregroundColor(.red.opacity(0.9))
                                     .disabled(games.isEmpty)
                             }
                             if games.isEmpty {
                                 VStack(spacing: 8) {
                                     Image(systemName: "clock.arrow.circlepath").font(.title2).foregroundColor(.white.opacity(0.35))
-                                    Text("No completed games yet").font(.subheadline.weight(.semibold)).foregroundColor(.white.opacity(0.75))
-                                    Text("Finish a game and it will appear here.")
+                                    Text(localized("No completed games yet")).font(.subheadline.weight(.semibold)).foregroundColor(.white.opacity(0.75))
+                                    Text(localized("Finish a game and it will appear here."))
                                         .font(.caption).foregroundColor(.white.opacity(0.45))
                                 }
                                 .frame(maxWidth: .infinity).padding(.vertical, 28)
@@ -111,23 +111,23 @@ struct StatisticsView: View {
                     .padding(.bottom, 125)
                 }
             }
-            .navigationTitle("Statistics")
+            .navigationTitle(localized("Statistics"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
-            .confirmationDialog("Delete all saved game history?", isPresented: $showClearConfirmation, titleVisibility: .visible) {
-                Button("Delete History", role: .destructive) {
+            .confirmationDialog(localized("Delete all saved game history?"), isPresented: $showClearConfirmation, titleVisibility: .visible) {
+                Button(localized("Delete History"), role: .destructive) {
                     database.clearHistory()
                     refresh()
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(localized("Cancel"), role: .cancel) {}
             } message: {
-                Text("This deletes saved games and their move records from this device.")
+                Text(localized("This deletes saved games and their move records from this device."))
             }
-            .alert("Statistics", isPresented: Binding(
+            .alert(localized("Statistics"), isPresented: Binding(
                 get: { notice != nil },
                 set: { if !$0 { notice = nil } }
             )) {
-                Button("OK", role: .cancel) { notice = nil }
+                Button(localized("OK"), role: .cancel) { notice = nil }
             } message: {
                 Text(notice ?? "")
             }
@@ -140,7 +140,7 @@ struct StatisticsView: View {
         let language = UserDefaults.standard.string(forKey: "durak.app.language") ?? "en"
         guard language == "ru",
               let path = Bundle.main.path(forResource: "ru", ofType: "lproj"),
-              let bundle = Bundle(path: path) else { return key }
+              let bundle = Bundle(path: path) else { return args.isEmpty ? key : String(format: key, arguments: args) }
         let format = bundle.localizedString(forKey: key, value: key, table: nil)
         return args.isEmpty ? format : String(format: format, locale: Locale(identifier: language), arguments: args)
     }
@@ -157,7 +157,7 @@ struct StatisticsView: View {
         VStack(alignment: .leading, spacing: 10) {
             Image(systemName: symbol).font(.title3).foregroundColor(Palette.gold)
             Text(value).font(.system(size: 27, weight: .black, design: .rounded)).foregroundColor(.white)
-            Text(title).font(.caption2.weight(.bold)).tracking(1).foregroundColor(.white.opacity(0.52))
+            Text(localized(title)).font(.caption2.weight(.bold)).tracking(1).foregroundColor(.white.opacity(0.52))
         }
         .frame(maxWidth: .infinity, minHeight: 100, alignment: .leading)
         .padding(15)
