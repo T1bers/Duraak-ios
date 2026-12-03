@@ -76,6 +76,8 @@ struct MenuView: View {
     }
 
     @State private var selectedTab: MenuTab = .home
+    @AppStorage("durak.app.language") private var appLanguage = "en"
+    @Namespace private var tabAnimation
     @State private var opponents = 2
     @State private var level = 1
     @State private var showBench = false
@@ -84,7 +86,7 @@ struct MenuView: View {
     @State private var cheaterMode = false
     @State private var timeout = 30
     @State private var deck = 36
-    @State private var transferMode = true
+    @State private var transferMode = false
     @State private var drawOnMoveLimit = true
     @State private var throwInScope: ThrowInScope = .neighbors
 
@@ -137,6 +139,7 @@ struct MenuView: View {
             }
             .preferredColorScheme(.dark)
         }
+        .environment(\.locale, Locale(identifier: appLanguage))
         .preferredColorScheme(.dark)
     }
 
@@ -247,13 +250,29 @@ struct MenuView: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Text("MORE").font(.caption.weight(.bold)).tracking(2).foregroundColor(Palette.gold)
                     Text("Miscellaneous").font(.system(size: 32, weight: .black, design: .rounded)).foregroundColor(.white)
-                    Text("Rules, help and developer tools").font(.subheadline).foregroundColor(.white.opacity(0.55))
+                    Text("Rules, developers and useful tools").font(.subheadline).foregroundColor(.white.opacity(0.55))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, 34)
+                .padding(.top, 22)
 
-                Button { selectedTab = .misc; showInfoScreen = true } label: {
+                HStack {
+                    Spacer()
+                    Text("LANGUAGE").font(.caption.weight(.bold)).tracking(1).foregroundColor(.white.opacity(0.6))
+                    Picker("Language", selection: $appLanguage) {
+                        Text("RU").tag("ru")
+                        Text("ENG").tag("en")
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: 116)
+                    .tint(Palette.gold)
+                }
+
+                Button { showInfoScreen = true } label: {
                     miscRow("Rules & How to Play", subtitle: "Learn the rules, attacks and defenses", symbol: "book.closed.fill")
+                }
+                settingsCard(title: "DEVELOPERS", symbol: "person.2.fill") {
+                    developerCard(name: "Alan", id: "250444", telegram: "tg://user?id=6496824057", instagram: "https://www.instagram.com/t1berss?dmpr=MXBkaHdvMDRyZGk2Yg%3D%3D&utm_source=qr")
+                    developerCard(name: "Shohrux", id: "250272", telegram: "https://t.me/shohaa_www", instagram: "https://www.instagram.com/shohaa.www?jplx=MXQ0ODlyODhscXdwNg==")
                 }
                 Button { showBench = true } label: {
                     miscRow("Sorting Benchmark", subtitle: "Compare Merge Sort and Counting Sort", symbol: "chart.xyaxis.line")
@@ -282,7 +301,10 @@ struct MenuView: View {
                     .padding(.vertical, 11)
                     .background {
                         if selectedTab == tab {
-                            Capsule().fill(LinearGradient(colors: [Palette.paleGold, Palette.gold], startPoint: .top, endPoint: .bottom))
+                            Capsule()
+                                .fill(LinearGradient(colors: [Palette.paleGold, Palette.gold], startPoint: .top, endPoint: .bottom))
+                                .matchedGeometryEffect(id: "liquid-active-tab", in: tabAnimation)
+                                .shadow(color: Palette.gold.opacity(0.42), radius: 12, y: 3)
                         }
                     }
                     .contentShape(Capsule())
@@ -291,8 +313,11 @@ struct MenuView: View {
             }
         }
         .padding(6)
-        .background(.ultraThinMaterial, in: Capsule())
-        .overlay(Capsule().stroke(Color.white.opacity(0.16), lineWidth: 1))
+        .background {
+            Capsule().fill(.ultraThinMaterial)
+                .overlay(Capsule().fill(LinearGradient(colors: [.white.opacity(0.13), .white.opacity(0.015)], startPoint: .topLeading, endPoint: .bottomTrailing)).blendMode(.screen))
+        }
+        .overlay(Capsule().stroke(LinearGradient(colors: [.white.opacity(0.34), .white.opacity(0.08)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 1))
         .shadow(color: .black.opacity(0.35), radius: 18, y: 8)
         .padding(.horizontal, 28)
         .padding(.top, 8)
@@ -400,10 +425,7 @@ struct InfoView: View {
                     rule("4. Finish the round", "When every attack is covered, the attacker chooses Done. If the defender takes the cards, the next player after the defender starts the next attack.")
                     rule("5. Draw cards", "After a round, players draw back up to six cards while the deck lasts. The attacker draws first and the defender draws last.")
                     rule("6. Win or draw", "When the deck is empty, players who get rid of all their cards leave the game. The last player holding cards loses. In Draw on stalemate mode, a game that reaches 1,000 moves ends in a draw; Classic mode assigns the loss to the player holding the most cards.")
-                    Divider().overlay(Color.white.opacity(0.25))
-                    Text("Developers").font(.title2.bold())
-                    developerCard(name: "Alan", id: "250444", telegram: "tg://user?id=6496824057", instagram: "https://www.instagram.com/t1berss?dmpr=MXBkaHdvMDRyZGk2Yg%3D%3D&utm_source=qr")
-                    developerCard(name: "Shohrux", id: "250272", telegram: "https://t.me/shohaa_www", instagram: "https://www.instagram.com/shohaa.www?jplx=MXQ0ODlyODhscXdwNg==")
+
                 }
                 .foregroundColor(.white)
                 .padding(22)
