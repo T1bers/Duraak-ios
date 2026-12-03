@@ -137,3 +137,5 @@
 "%@ passes" = "%@ пасует";
 "Durak: %@" = "Дурак: %@";
 "%d players · %d-card deck · %d moves" = "%d игрока · колода %d карт · %d ходов";
+
+"Players: %d · deck: %d cards · moves: %d" = "Игроков: %d · колода: %d карт · ходов: %d";
