@@ -110,14 +110,14 @@ struct MenuView: View {
         .sheet(isPresented: $showBench) {
             NavigationStack {
                 VStack(spacing: 16) {
-                    Text("Merge Sort vs Counting Sort").font(.headline).foregroundColor(.white)
+                    Text(localized("Merge Sort vs Counting Sort")).font(.headline).foregroundColor(.white)
                     ScrollView {
-                        Text(benchText.isEmpty ? "Run the benchmark to compare the sorting algorithms." : benchText)
+                        Text(benchText.isEmpty ? localized("Run the benchmark to compare the sorting algorithms.") : localized(benchText))
                             .font(.system(.body, design: .monospaced))
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    Button(running ? "Testing…" : "Run Test") {
+                    Button(localized(running ? "Testing…" : "Run Test")) {
                         running = true
                         Task {
                             let result = await Task.detached { Bench.run() }.value
@@ -135,7 +135,7 @@ struct MenuView: View {
                 .background(Table.background)
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Done") { showBench = false }.foregroundColor(Palette.gold)
+                        Button(localized("Done")) { showBench = false }.foregroundColor(Palette.gold)
                     }
                 }
             }
@@ -162,66 +162,66 @@ struct MenuView: View {
                                 .overlay(Circle().stroke(Palette.gold, lineWidth: 3))
                                 .shadow(color: Palette.gold.opacity(0.75), radius: 18)
                         }
-                        Text("DURAK")
+                        Text(localized("DURAK"))
                             .font(.system(size: 43, weight: .black, design: .serif))
                             .tracking(3)
                             .foregroundStyle(LinearGradient(colors: [.white, Color(red: 0.65, green: 0.68, blue: 0.78)], startPoint: .top, endPoint: .bottom))
                             .shadow(color: .white.opacity(0.25), radius: 8)
-                        Text("| MONTE CARLO AI BOTS |")
+                        Text(localized("| MONTE CARLO AI BOTS |"))
                             .font(.system(size: 12, weight: .bold))
                             .tracking(3)
                             .foregroundColor(Palette.gold)
                     }
                 }
 
-                settingsCard(title: "GAME SETTINGS", symbol: "slider.horizontal.3") {
-                    menuRow("Deck size") {
-                        Picker("Deck size", selection: $deck) {
-                            Text("24 cards").tag(24)
-                            Text("36 cards").tag(36)
+                settingsCard(title: localized("GAME SETTINGS"), symbol: "slider.horizontal.3") {
+                    menuRow(localized("Deck size")) {
+                        Picker(localized("Deck size"), selection: $deck) {
+                            Text(localized("24 cards")).tag(24)
+                            Text(localized("36 cards")).tag(36)
                         }.pickerStyle(.menu).tint(Palette.gold)
                     }
                     Divider().overlay(Color.white.opacity(0.12))
-                    toggleRow("Transfer Durak", subtitle: "Allow transferring an attack", value: $transferMode)
+                    toggleRow(localized("Transfer Durak"), subtitle: localized("Allow transferring an attack"), value: $transferMode)
                     Divider().overlay(Color.white.opacity(0.12))
-                    menuRow("Attackers") {
-                        Picker("Attackers", selection: $throwInScope) {
-                            Text("Neighbors").tag(ThrowInScope.neighbors)
-                            Text("All players").tag(ThrowInScope.all)
+                    menuRow(localized("Attackers")) {
+                        Picker(localized("Attackers"), selection: $throwInScope) {
+                            Text(localized("Neighbors")).tag(ThrowInScope.neighbors)
+                            Text(localized("All players")).tag(ThrowInScope.all)
                         }.pickerStyle(.menu).tint(Palette.gold)
                     }
                     Divider().overlay(Color.white.opacity(0.12))
-                    menuRow("Ending rule") {
-                        Picker("Ending rule", selection: $drawOnMoveLimit) {
-                            Text("Draw on stalemate").tag(true)
-                            Text("Classic").tag(false)
+                    menuRow(localized("Ending rule")) {
+                        Picker(localized("Ending rule"), selection: $drawOnMoveLimit) {
+                            Text(localized("Draw on stalemate")).tag(true)
+                            Text(localized("Classic")).tag(false)
                         }.pickerStyle(.menu).tint(Palette.gold)
                     }
                     Divider().overlay(Color.white.opacity(0.12))
-                    menuRow("Your turn limit") {
-                        Picker("Turn limit", selection: $timeout) {
-                            Text("15 sec").tag(15)
-                            Text("30 sec").tag(30)
-                            Text("60 sec").tag(60)
+                    menuRow(localized("Your turn limit")) {
+                        Picker(localized("Turn limit"), selection: $timeout) {
+                            Text(localized("15 sec")).tag(15)
+                            Text(localized("30 sec")).tag(30)
+                            Text(localized("60 sec")).tag(60)
                         }.pickerStyle(.menu).tint(Palette.gold)
                     }
                 }
 
-                settingsCard(title: "BOT SETTINGS", symbol: "cpu") {
-                    settingLabel("Number of opponents")
-                    Picker("Opponents", selection: $opponents) {
+                settingsCard(title: localized("BOT SETTINGS"), symbol: "cpu") {
+                    settingLabel(localized("Number of opponents"))
+                    Picker(localized("Opponents"), selection: $opponents) {
                         Text("1").tag(1)
                         Text("2").tag(2)
                         Text("3").tag(3)
                     }.pickerStyle(.segmented)
-                    settingLabel("AI difficulty")
-                    Picker("Difficulty", selection: $level) {
-                        Text("Easy").tag(0)
-                        Text("Medium").tag(1)
-                        Text("Hard").tag(2)
+                    settingLabel(localized("AI difficulty"))
+                    Picker(localized("Difficulty"), selection: $level) {
+                        Text(localized("Easy")).tag(0)
+                        Text(localized("Medium")).tag(1)
+                        Text(localized("Hard")).tag(2)
                     }.pickerStyle(.segmented)
                     Divider().overlay(Color.white.opacity(0.12))
-                    toggleRow("Cheater bots", subtitle: "Occasional hidden illegal moves", value: $cheaterMode)
+                    toggleRow(localized("Cheater bots"), subtitle: localized("Occasional hidden illegal moves"), value: $cheaterMode)
                 }
 
                 Button {
@@ -229,7 +229,7 @@ struct MenuView: View {
                 } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "suit.spade.fill").font(.title2)
-                        Text("START GAME").font(.system(size: 20, weight: .black)).tracking(1)
+                        Text(localized("START GAME")).font(.system(size: 20, weight: .black)).tracking(1)
                     }
                     .foregroundColor(Color(red: 0.12, green: 0.10, blue: 0.08))
                     .frame(maxWidth: .infinity).frame(height: 62)
@@ -249,19 +249,19 @@ struct MenuView: View {
         ScrollView(showsIndicators: false) {
             VStack(spacing: 18) {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("MORE").font(.caption.weight(.bold)).tracking(2).foregroundColor(Palette.gold)
-                    Text("Miscellaneous").font(.system(size: 32, weight: .black, design: .rounded)).foregroundColor(.white)
-                    Text("Rules, developers and useful tools").font(.subheadline).foregroundColor(.white.opacity(0.55))
+                    Text(localized("MORE")).font(.caption.weight(.bold)).tracking(2).foregroundColor(Palette.gold)
+                    Text(localized("Miscellaneous")).font(.system(size: 32, weight: .black, design: .rounded)).foregroundColor(.white)
+                    Text(localized("Rules, developers and useful tools")).font(.subheadline).foregroundColor(.white.opacity(0.55))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 22)
 
                 HStack {
                     Spacer()
-                    Text("LANGUAGE").font(.caption.weight(.bold)).tracking(1).foregroundColor(.white.opacity(0.6))
+                    Text(localized("LANGUAGE")).font(.caption.weight(.bold)).tracking(1).foregroundColor(.white.opacity(0.6))
                     Picker("Language", selection: $appLanguage) {
-                        Text("RU").tag("ru")
-                        Text("ENG").tag("en")
+                        Text(localized("RU")).tag("ru")
+                        Text(localized("ENG")).tag("en")
                     }
                     .pickerStyle(.segmented)
                     .frame(width: 116)
@@ -269,14 +269,14 @@ struct MenuView: View {
                 }
 
                 Button { showInfoScreen = true } label: {
-                    miscRow("Rules & How to Play", subtitle: "Learn the rules, attacks and defenses", symbol: "book.closed.fill")
+                    miscRow(localized("Rules & How to Play"), subtitle: localized("Learn the rules, attacks and defenses"), symbol: "book.closed.fill")
                 }
-                settingsCard(title: "DEVELOPERS", symbol: "person.2.fill") {
+                settingsCard(title: localized("DEVELOPERS"), symbol: "person.2.fill") {
                     developerCard(name: "Alan", id: "250444", telegram: "tg://user?id=6496824057", instagram: "https://www.instagram.com/t1berss?dmpr=MXBkaHdvMDRyZGk2Yg%3D%3D&utm_source=qr")
                     developerCard(name: "Shohrux", id: "250272", telegram: "https://t.me/shohaa_www", instagram: "https://www.instagram.com/shohaa.www?jplx=MXQ0ODlyODhscXdwNg==")
                 }
                 Button { showBench = true } label: {
-                    miscRow("Sorting Benchmark", subtitle: "Compare Merge Sort and Counting Sort", symbol: "chart.xyaxis.line")
+                    miscRow(localized("Sorting Benchmark"), subtitle: localized("Compare Merge Sort and Counting Sort"), symbol: "chart.xyaxis.line")
                 }
             }
             .padding(.horizontal, 22)
@@ -338,7 +338,7 @@ struct MenuView: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 10) {
                 Image(systemName: symbol).foregroundColor(Palette.gold)
-                Text(title).font(.system(size: 18, weight: .bold)).tracking(1).foregroundColor(.white)
+                Text(localized(title)).font(.system(size: 18, weight: .bold)).tracking(1).foregroundColor(.white)
             }
             content()
         }
@@ -352,8 +352,8 @@ struct MenuView: View {
         HStack(spacing: 14) {
             Image(systemName: symbol).font(.title3).foregroundColor(Palette.gold).frame(width: 34)
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.system(size: 16, weight: .semibold)).foregroundColor(.white)
-                Text(subtitle).font(.caption).foregroundColor(.white.opacity(0.5))
+                Text(localized(title)).font(.system(size: 16, weight: .semibold)).foregroundColor(.white)
+                Text(localized(subtitle)).font(.caption).foregroundColor(.white.opacity(0.5))
             }
             Spacer()
             Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundColor(.white.opacity(0.4))
@@ -367,7 +367,7 @@ struct MenuView: View {
     private func developerCard(name: String, id: String, telegram: String, instagram: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(name).font(.title3.weight(.semibold)).foregroundColor(Palette.gold)
-            Text("Student ID: \(id)").font(.subheadline).foregroundColor(.white.opacity(0.78))
+            Text(String(format: localized("Student ID: %@"), id)).font(.subheadline).foregroundColor(.white.opacity(0.78))
             HStack(spacing: 12) {
                 socialLink(title: "Telegram", symbol: "paperplane.fill", address: telegram)
                 socialLink(title: "Instagram", symbol: "camera.fill", address: instagram)
@@ -395,12 +395,12 @@ struct MenuView: View {
     }
 
     private func settingLabel(_ title: String) -> some View {
-        Text(title).font(.subheadline.weight(.semibold)).foregroundColor(.white.opacity(0.92))
+        Text(localized(title)).font(.subheadline.weight(.semibold)).foregroundColor(.white.opacity(0.92))
     }
 
     private func menuRow<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         HStack {
-            Text(title).foregroundColor(.white).font(.system(size: 15, weight: .medium))
+            Text(localized(title)).foregroundColor(.white).font(.system(size: 15, weight: .medium))
             Spacer()
             content()
         }
@@ -409,11 +409,11 @@ struct MenuView: View {
     private func toggleRow(_ title: String, subtitle: String, value: Binding<Bool>) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 3) {
-                Text(title).foregroundColor(.white).font(.system(size: 15, weight: .medium))
-                Text(subtitle).foregroundColor(.white.opacity(0.48)).font(.caption)
+                Text(localized(title)).foregroundColor(.white).font(.system(size: 15, weight: .medium))
+                Text(localized(subtitle)).foregroundColor(.white.opacity(0.48)).font(.caption)
             }
             Spacer()
-            Toggle(title, isOn: value).labelsHidden().tint(Palette.gold)
+            Toggle(localized(title), isOn: value).labelsHidden().tint(Palette.gold)
         }
     }
 }
@@ -425,16 +425,31 @@ struct SplashView: View {
     var body: some View {
         ZStack {
             Table.background
-            VStack(spacing: 18) {
+            RadialGradient(colors: [Palette.gold.opacity(0.18), .clear], center: .center, startRadius: 8, endRadius: 270)
+            VStack(spacing: 20) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 14).fill(Color.white).frame(width: 82, height: 118).rotationEffect(.degrees(-12)).offset(x: -18)
-                    RoundedRectangle(cornerRadius: 14).fill(Color.white).frame(width: 82, height: 118).overlay {
-                        VStack(spacing: 4) { Text("A").font(.system(size: 30, weight: .black)); Text("♠").font(.system(size: 34)) }
-                            .foregroundColor(.black)
-                    }.rotationEffect(.degrees(10)).offset(x: 18)
-                }.frame(height: 140)
-                Text("DURAK").font(.system(size: 48, weight: .black, design: .serif)).tracking(5).foregroundColor(.white)
-                Text("MONTE CARLO AI BOTS").font(.caption.weight(.semibold)).tracking(3).foregroundColor(Palette.gold)
+                    Circle().stroke(Palette.gold.opacity(0.18), lineWidth: 1).frame(width: 226, height: 226)
+                    Circle().stroke(Palette.gold.opacity(0.09), lineWidth: 1).frame(width: 190, height: 190)
+                    splashCard(rank: "9", suit: "♦", red: true)
+                        .rotationEffect(.degrees(-18)).offset(x: -57, y: 8)
+                    splashCard(rank: "K", suit: "♣", red: false)
+                        .rotationEffect(.degrees(18)).offset(x: 57, y: 8)
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 18).fill(LinearGradient(colors: [Color(red: 0.13, green: 0.15, blue: 0.21), Color.black], startPoint: .topLeading, endPoint: .bottomTrailing))
+                            .frame(width: 104, height: 150)
+                        RoundedRectangle(cornerRadius: 18).stroke(LinearGradient(colors: [Palette.paleGold, Palette.gold.opacity(0.45)], startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: 2)
+                            .frame(width: 104, height: 150)
+                        VStack(spacing: 1) {
+                            Text("A").font(.system(size: 27, weight: .black, design: .serif))
+                            Text("♠").font(.system(size: 62, weight: .black))
+                        }.foregroundStyle(Palette.paleGold)
+                        Image(systemName: "crown.fill").font(.system(size: 17)).foregroundColor(Palette.gold).offset(y: -61)
+                    }
+                    .shadow(color: Palette.gold.opacity(0.36), radius: 22, y: 8)
+                }.frame(height: 230)
+                Text("DURAK").font(.system(size: 48, weight: .black, design: .serif)).tracking(5)
+                    .foregroundStyle(LinearGradient(colors: [.white, Palette.paleGold], startPoint: .top, endPoint: .bottom))
+                Text("MONTE CARLO AI BOTS").font(.caption.weight(.bold)).tracking(3).foregroundColor(Palette.gold)
             }
             .opacity(visible ? 1 : 0.35).scaleEffect(visible ? 1 : 0.94)
         }
@@ -443,27 +458,46 @@ struct SplashView: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: onContinue)
         }
     }
+
+    private func splashCard(rank: String, suit: String, red: Bool) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 15).fill(LinearGradient(colors: [.white, Color(red: 0.88, green: 0.87, blue: 0.82)], startPoint: .topLeading, endPoint: .bottomTrailing))
+            RoundedRectangle(cornerRadius: 15).stroke(Palette.gold.opacity(0.8), lineWidth: 1.2)
+            VStack(spacing: 1) {
+                Text(rank).font(.system(size: 23, weight: .black, design: .serif))
+                Text(suit).font(.system(size: 38, weight: .bold))
+            }.foregroundColor(red ? .red : .black)
+        }
+        .frame(width: 91, height: 137)
+        .shadow(color: .black.opacity(0.35), radius: 12, y: 8)
+    }
 }
 
 struct InfoView: View {
     @Environment(\.dismiss) private var dismiss
+    @AppStorage("durak.app.language") private var appLanguage = "en"
+
+    private func localized(_ key: String) -> String {
+        guard appLanguage == "ru", let path = Bundle.main.path(forResource: "ru", ofType: "lproj"), let bundle = Bundle(path: path) else { return key }
+        return bundle.localizedString(forKey: key, value: key, table: nil)
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text("What is Durak?").font(.title.bold())
-                    Text("Durak is a traditional card game for 2–4 players. You are not trying to collect points: your goal is to get rid of every card in your hand. The last player who still has cards when the game ends is the Durak, which means “the fool.”")
-                    rule("The cards", "Choose a 24-card deck (9 through Ace) or a 36-card deck (6 through Ace). Each player starts with six cards.")
-                    rule("Trump suit", "A trump card beats any non-trump card. To beat a trump card, you must play a higher card of the same trump suit.")
-                    rule("1. Attack", "The attacker places one card on the table. The defender must cover it with a higher card of the same suit or a trump card.")
-                    rule("2. Add cards", "Depending on the selected setting, the neighboring players or all players except the defender may add cards whose rank matches a rank already on the table. The total number of attacking cards cannot exceed the defender’s hand size at the start of the round.")
-                    rule("Transfer mode", "When Transfer Durak is enabled, a defender may pass the attack to the next player by playing a card of the same rank, if that player has enough cards to defend.")
-                    rule("Cheater bots", "In Cheater mode, bots sometimes make a hidden illegal throw-in without seeing anyone else’s hand. Tap the suspicious card on the table to call it out. The bot must then continue with a legal move.")
-                    rule("3. Defend or take", "Cover every attacking card to defend successfully. If you cannot or do not want to defend, choose Take and collect all cards on the table.")
-                    rule("4. Finish the round", "When every attack is covered, the attacker chooses Done. If the defender takes the cards, the next player after the defender starts the next attack.")
-                    rule("5. Draw cards", "After a round, players draw back up to six cards while the deck lasts. The attacker draws first and the defender draws last.")
-                    rule("6. Win or draw", "When the deck is empty, players who get rid of all their cards leave the game. The last player holding cards loses. In Draw on stalemate mode, a game that reaches 1,000 moves ends in a draw; Classic mode assigns the loss to the player holding the most cards.")
+                    Text(localized("What is Durak?")).font(.title.bold())
+                    Text(localized("Durak is a traditional card game for 2–4 players. You are not trying to collect points: your goal is to get rid of every card in your hand. The last player who still has cards when the game ends is the Durak, which means “the fool.”"))
+                    rule(localized("The cards"), "Choose a 24-card deck (9 through Ace) or a 36-card deck (6 through Ace). Each player starts with six cards.")
+                    rule(localized("Trump suit"), "A trump card beats any non-trump card. To beat a trump card, you must play a higher card of the same trump suit.")
+                    rule(localized("1. Attack"), "The attacker places one card on the table. The defender must cover it with a higher card of the same suit or a trump card.")
+                    rule(localized("2. Add cards"), "Depending on the selected setting, the neighboring players or all players except the defender may add cards whose rank matches a rank already on the table. The total number of attacking cards cannot exceed the defender’s hand size at the start of the round.")
+                    rule(localized("Transfer mode"), "When Transfer Durak is enabled, a defender may pass the attack to the next player by playing a card of the same rank, if that player has enough cards to defend.")
+                    rule(localized("Cheater bots"), "In Cheater mode, bots sometimes make a hidden illegal throw-in without seeing anyone else’s hand. Tap the suspicious card on the table to call it out. The bot must then continue with a legal move.")
+                    rule(localized("3. Defend or take"), "Cover every attacking card to defend successfully. If you cannot or do not want to defend, choose Take and collect all cards on the table.")
+                    rule(localized("4. Finish the round"), "When every attack is covered, the attacker chooses Done. If the defender takes the cards, the next player after the defender starts the next attack.")
+                    rule(localized("5. Draw cards"), "After a round, players draw back up to six cards while the deck lasts. The attacker draws first and the defender draws last.")
+                    rule(localized("6. Win or draw"), "When the deck is empty, players who get rid of all their cards leave the game. The last player holding cards loses. In Draw on stalemate mode, a game that reaches 1,000 moves ends in a draw; Classic mode assigns the loss to the player holding the most cards.")
 
                 }
                 .foregroundColor(.white)
@@ -473,7 +507,7 @@ struct InfoView: View {
             .background(Table.background)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Close") { dismiss() }.foregroundColor(.white)
+                    Button(localized("Close")) { dismiss() }.foregroundColor(.white)
                 }
             }
             .toolbarBackground(.hidden, for: .navigationBar)
@@ -484,7 +518,7 @@ struct InfoView: View {
     private func developerCard(name: String, id: String, telegram: String, instagram: String) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(name).font(.title3.weight(.semibold)).foregroundColor(Palette.gold)
-            Text("Student ID: \(id)").font(.subheadline).foregroundColor(.white.opacity(0.78))
+            Text(String(format: localized("Student ID: %@"), id)).font(.subheadline).foregroundColor(.white.opacity(0.78))
             HStack(spacing: 12) {
                 socialLink(title: "Telegram", symbol: "paperplane.fill", address: telegram)
                 socialLink(title: "Instagram", symbol: "camera.fill", address: instagram)
@@ -551,8 +585,8 @@ struct InfoView: View {
 
     private func rule(_ title: String, _ detail: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.headline).foregroundColor(.yellow)
-            Text(detail).font(.body)
+            Text(localized(title)).font(.headline).foregroundColor(.yellow)
+            Text(localized(detail)).font(.body)
         }
     }
 }
@@ -873,7 +907,7 @@ struct GameView: View {
     private var topBar: some View {
         HStack {
             Button { onExit() } label: {
-                Label("Menu", systemImage: "line.3.horizontal")
+                Label(localizedGameText("Menu"), systemImage: "line.3.horizontal")
                     .font(.system(size: verticalSizeClass == .compact ? 11 : 14, weight: .semibold))
                     .foregroundColor(.white)
                     .padding(.horizontal, verticalSizeClass == .compact ? 10 : 14)
@@ -883,7 +917,7 @@ struct GameView: View {
             }
             Spacer()
             HStack(spacing: 7) {
-                Text("TRUMP").font(.caption2.weight(.black)).tracking(1).foregroundColor(.white.opacity(0.65))
+                Text(localizedGameText("TRUMP")).font(.caption2.weight(.black)).tracking(1).foregroundColor(.white.opacity(0.65))
                 Text(vm.state.trump.symbol).font(.title2.bold())
                     .foregroundColor(vm.state.trump.isRed ? .red : Palette.paleGold)
             }
@@ -911,7 +945,7 @@ struct GameView: View {
                         Circle().stroke(active ? Palette.gold : Color.white.opacity(0.18), lineWidth: active ? 2.5 : 1)
                             .frame(width: avatarSize, height: avatarSize)
                     }.shadow(color: active ? Palette.gold.opacity(0.4) : .clear, radius: 9)
-                    Text("AI \(p)\(st.over ? "" : (st.attacker == p ? " ⚔️" : (st.defender == p ? " 🛡️" : "")))")
+                    Text("\(vm.name(p))\(st.over ? "" : (st.attacker == p ? " ⚔️" : (st.defender == p ? " 🛡️" : "")))")
                         .font(.system(size: compactLayout ? 9 : 12, weight: .bold))
                         .foregroundColor(.white)
                         .lineLimit(1)
