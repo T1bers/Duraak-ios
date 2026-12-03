@@ -856,7 +856,10 @@ struct GameView: View {
             let format = bundle.localizedString(forKey: "YOUR TURN  ·  %ds", value: "YOUR TURN  ·  %ds", table: nil)
             return String(format: format, locale: Locale(identifier: language), vm.remainingTime)
         }
-        return vm.thinking ? localizedGameText("BOT IS THINKING…") : vm.message.uppercased()
+        if vm.thinking {
+            return localizedGameText("BOT IS THINKING…")
+        }
+        return vm.message.uppercased()
     }
 
     private var topBar: some View {
