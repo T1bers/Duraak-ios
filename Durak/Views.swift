@@ -1348,7 +1348,7 @@ struct GameView: View {
             Color.black.opacity(0.6).ignoresSafeArea()
             VStack(spacing: 16) {
                 Text(LocalizedStringKey(title)).font(.title.bold()).foregroundColor(.white)
-                if let d = d, d != 0 { Text(vm.durakLabel(d))").foregroundColor(.white.opacity(0.85)) }
+                if let d = d, d != 0 { Text(vm.durakLabel(d)).foregroundColor(.white.opacity(0.85)) }
                 Button { vm.restart() } label: { pill("Play Again", .yellow) }
                 Button { onExit() } label: { pill("Main Menu", .white) }
             }
