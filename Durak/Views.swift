@@ -961,8 +961,19 @@ struct GameView: View {
                 let active = st.actor == p
                 VStack(spacing: compactLayout ? 1 : 4) {
                     ZStack {
-                        Circle().fill(Glass.panel).frame(width: avatarSize, height: avatarSize)
-                        Text(out ? "✓" : "🤖").font(compactLayout ? .system(size: 16) : .title2)
+                        if out {
+                            Circle().fill(Glass.panel).overlay {
+                                Text("✓").font(compactLayout ? .system(size: 16) : .title2)
+                                    .foregroundColor(.white)
+                            }
+                            .frame(width: avatarSize, height: avatarSize)
+                        } else {
+                            Image(vm.avatarAssetName(p))
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: avatarSize, height: avatarSize)
+                                .clipShape(Circle())
+                        }
                         Circle().stroke(active ? Palette.gold : Color.white.opacity(0.18), lineWidth: active ? 2.5 : 1)
                             .frame(width: avatarSize, height: avatarSize)
                     }.shadow(color: active ? Palette.gold.opacity(0.4) : .clear, radius: 9)
