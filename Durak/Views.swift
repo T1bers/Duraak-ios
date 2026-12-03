@@ -112,7 +112,7 @@ struct MenuView: View {
                 VStack(spacing: 16) {
                     Text(localized("Merge Sort vs Counting Sort")).font(.headline).foregroundColor(.white)
                     ScrollView {
-                        Text(benchText.isEmpty ? localized("Run the benchmark to compare the sorting algorithms.") : localized(benchText))
+                        Text(benchText.isEmpty ? localized("Run the benchmark to compare the sorting algorithms.") : localizedBenchmark(benchText))
                             .font(.system(.body, design: .monospaced))
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -259,7 +259,7 @@ struct MenuView: View {
                 HStack {
                     Spacer()
                     Text(localized("LANGUAGE")).font(.caption.weight(.bold)).tracking(1).foregroundColor(.white.opacity(0.6))
-                    Picker("Language", selection: $appLanguage) {
+                    Picker(localized("Language"), selection: $appLanguage) {
                         Text(localized("RU")).tag("ru")
                         Text(localized("ENG")).tag("en")
                     }
@@ -332,6 +332,21 @@ struct MenuView: View {
               let path = Bundle.main.path(forResource: "ru", ofType: "lproj"),
               let bundle = Bundle(path: path) else { return key }
         return bundle.localizedString(forKey: key, value: key, table: nil)
+    }
+
+    private func localizedBenchmark(_ text: String) -> String {
+        guard appLanguage == "ru" else { return text }
+        let translations = [
+            "SORT_COMPARISON": "СРАВНЕНИЕ СОРТИРОВОК",
+            "n,merge_sort_ms,counting_sort_ms": "размер,сортировка_слиянием_мс,сортировка_подсчётом_мс",
+            "MONTE_CARLO_DECISION_SCALING": "МАСШТАБИРОВАНИЕ РЕШЕНИЙ MONTE CARLO",
+            "playouts_per_move,decision_ms,selected_move": "симуляций_на_ход,время_решения_мс,выбранный_ход",
+            "MONTE_CARLO_VS_RANDOM": "MONTE CARLO ПРОТИВ СЛУЧАЙНОГО СОПЕРНИКА",
+            "games_requested,completed_games,monte_carlo_wins,draws,win_rate_percent,playouts_per_decision": "запрошено_игр,завершено_игр,победы_monte_carlo,ничьи,процент_побед,симуляций_на_решение"
+        ]
+        return translations.reduce(text) { result, pair in
+            result.replacingOccurrences(of: pair.key, with: pair.value)
+        }
     }
 
     private func settingsCard<Content: View>(title: String, symbol: String, @ViewBuilder content: () -> Content) -> some View {
