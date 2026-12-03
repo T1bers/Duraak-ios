@@ -355,6 +355,36 @@ struct MenuView: View {
         .contentShape(RoundedRectangle(cornerRadius: 18))
     }
 
+    private func developerCard(name: String, id: String, telegram: String, instagram: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(name).font(.title3.weight(.semibold)).foregroundColor(Palette.gold)
+            Text("Student ID: \(id)").font(.subheadline).foregroundColor(.white.opacity(0.78))
+            HStack(spacing: 12) {
+                socialLink(title: "Telegram", symbol: "paperplane.fill", address: telegram)
+                socialLink(title: "Instagram", symbol: "camera.fill", address: instagram)
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Glass.panel, in: RoundedRectangle(cornerRadius: 16))
+        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.13), lineWidth: 1))
+    }
+
+    private func socialLink(title: String, symbol: String, address: String) -> some View {
+        Group {
+            if let url = URL(string: address) {
+                Link(destination: url) {
+                    Label(title, systemImage: symbol)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.white)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 9)
+                        .background(Color.white.opacity(0.09), in: Capsule())
+                }
+            }
+        }
+    }
+
     private func settingLabel(_ title: String) -> some View {
         Text(title).font(.subheadline.weight(.semibold)).foregroundColor(.white.opacity(0.92))
     }
