@@ -19,7 +19,8 @@
 - Tables: players, games, game_participants, game_moves.
 - View: player_game_stats.
 - Indexes: completed game date, participant player ID, and game/move number.
-- Constraints: primary keys, foreign keys, unique constraints, and CHECK constraints.
+- Constraints: primary keys, foreign keys (including the move actor's composite game/seat relationship), unique constraints, and CHECK constraints. Insert/update triggers enforce the move-actor relationship for existing databases created before that composite foreign key was added.
+- Game creation and game completion use SQLite transactions so partial records are rolled back if any required row cannot be saved.
 - The database file is stored in the app's Application Support directory and is not exposed to other apps.
 
 ## Files
