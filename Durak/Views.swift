@@ -420,7 +420,13 @@ struct MenuView: View {
 
 struct SplashView: View {
     var onContinue: () -> Void
+    @AppStorage("durak.app.language") private var appLanguage = "en"
     @State private var visible = false
+
+    private func localized(_ key: String) -> String {
+        guard appLanguage == "ru", let path = Bundle.main.path(forResource: "ru", ofType: "lproj"), let bundle = Bundle(path: path) else { return key }
+        return bundle.localizedString(forKey: key, value: key, table: nil)
+    }
 
     var body: some View {
         ZStack {
@@ -447,9 +453,9 @@ struct SplashView: View {
                     }
                     .shadow(color: Palette.gold.opacity(0.36), radius: 22, y: 8)
                 }.frame(height: 230)
-                Text("DURAK").font(.system(size: 48, weight: .black, design: .serif)).tracking(5)
+                Text(localized("DURAK")).font(.system(size: 48, weight: .black, design: .serif)).tracking(5)
                     .foregroundStyle(LinearGradient(colors: [.white, Palette.paleGold], startPoint: .top, endPoint: .bottom))
-                Text("MONTE CARLO AI BOTS").font(.caption.weight(.bold)).tracking(3).foregroundColor(Palette.gold)
+                Text(localized("MONTE CARLO AI BOTS")).font(.caption.weight(.bold)).tracking(3).foregroundColor(Palette.gold)
             }
             .opacity(visible ? 1 : 0.35).scaleEffect(visible ? 1 : 0.94)
         }
@@ -1381,7 +1387,7 @@ struct GameView: View {
         return ZStack {
             Color.black.opacity(0.6).ignoresSafeArea()
             VStack(spacing: 16) {
-                Text(LocalizedStringKey(title)).font(.title.bold()).foregroundColor(.white)
+                Text(localizedGameText(title)).font(.title.bold()).foregroundColor(.white)
                 if let d = d, d != 0 { Text(vm.durakLabel(d)).foregroundColor(.white.opacity(0.85)) }
                 Button { vm.restart() } label: { pill("Play Again", .yellow) }
                 Button { onExit() } label: { pill("Main Menu", .white) }
