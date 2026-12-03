@@ -50,7 +50,15 @@ final class GameVM: ObservableObject {
         return args.isEmpty ? format : String(format: format, locale: Locale(identifier: language), arguments: args)
     }
 
-    func name(_ p: Int) -> String { p == 0 ? tr("You") : tr("Bot %d", p) }
+    func name(_ p: Int) -> String {
+        guard p > 0 else { return tr("You") }
+        let botNames = ["[BOT] Ruslan", "[BOT] Shashli", "[BOT] Macan"]
+        return p <= botNames.count ? botNames[p - 1] : "[BOT] Bot \(p)"
+    }
+
+    func durakLabel(_ player: Int) -> String {
+        tr("Durak: %@", name(player))
+    }
 
     var canUndo: Bool { !history.isEmpty && !state.over }
 
@@ -233,7 +241,7 @@ final class GameVM: ObservableObject {
         }
 
         thinking = true
-        message = tr("Bot %d is considering its move…", actor)
+        message = tr("%@ is considering its move…", name(actor))
         let snapshot = state
         let budget = self.budget
 
@@ -276,7 +284,7 @@ final class GameVM: ObservableObject {
 
             thinking = false
             if let cheatCard, state.playCheat(cheatCard, by: actor) {
-                message = tr("Bot %d added a card…", actor)
+                message = tr("%@ added a card…", name(actor))
                 recordDatabaseMove(actor: actor, action: message, card: cheatCard)
                 token += 1
                 schedule()
@@ -304,12 +312,12 @@ final class GameVM: ObservableObject {
                 // Recover defensively rather than repeatedly scheduling a bot
                 // that cannot make progress.
                 if state.undefendedCount > 0 && state.actor == state.defender {
-                    message = tr("Bot %d takes the cards", actor)
+                    message = tr("%@ takes the cards", name(actor))
                     state.apply(.take)
                     token += 1
                     schedule()
                 } else if !state.table.isEmpty {
-                    message = tr("Bot %d passes", actor)
+                    message = tr("%@ passes", name(actor))
                     state.apply(.pass)
                     token += 1
                     schedule()
