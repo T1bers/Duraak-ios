@@ -251,7 +251,9 @@ final class GameVM: ObservableObject {
             thinking = false
             if !didPlayEndFanfare {
                 didPlayEndFanfare = true
-                GameFeedback.playFanfare(won: state.durak != 0)
+                if let durak = state.durak {
+                    GameFeedback.playFanfare(won: durak != 0)
+                }
             }
             finishDatabaseGame()
             return
