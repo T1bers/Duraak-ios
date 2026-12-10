@@ -950,9 +950,15 @@ struct GameView: View {
         return vm.message.uppercased()
     }
 
+    private func exitToMenu() {
+        // Stop pending bot/timer callbacks before the game view begins disappearing.
+        vm.cancelPendingWork()
+        onExit()
+    }
+
     private var topBar: some View {
         HStack {
-            Button { onExit() } label: {
+            Button { exitToMenu() } label: {
                 Label(localizedGameText("Menu"), systemImage: "line.3.horizontal")
                     .font(.system(size: verticalSizeClass == .compact ? 11 : 14, weight: .semibold))
                     .foregroundColor(.white)
@@ -1444,7 +1450,7 @@ struct GameView: View {
                 Text(localizedGameText(title)).font(.title.bold()).foregroundColor(.white)
                 if let d = d, d != 0 { Text(vm.durakLabel(d)).foregroundColor(.white.opacity(0.85)) }
                 Button { vm.restart() } label: { pill("Play Again", .yellow) }
-                Button { onExit() } label: { pill("Main Menu", .white) }
+                Button { exitToMenu() } label: { pill("Main Menu", .white) }
             }
         }
     }
