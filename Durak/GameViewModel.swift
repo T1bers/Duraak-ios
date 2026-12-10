@@ -95,6 +95,12 @@ final class GameVM: ObservableObject {
 
     var canUndo: Bool { !history.isEmpty && !state.over }
 
+    /// Invalidates pending bot/timer tasks before leaving the game screen.
+    func cancelPendingWork() {
+        token += 1
+        thinking = false
+    }
+
     func humanPlay(_ card: Card) {
         guard !state.over else { return }
         if state.actor == 0 {
