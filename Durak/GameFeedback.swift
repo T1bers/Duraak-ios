@@ -1,3 +1,4 @@
+#if canImport(UIKit) && canImport(AVFoundation)
 import AVFoundation
 import UIKit
 
@@ -108,3 +109,11 @@ enum GameFeedback {
         withUnsafeBytes(of: &littleEndian) { data.append(contentsOf: $0) }
     }
 }
+#else
+/// No-op implementation used by the cross-platform Swift package test target.
+enum GameFeedback {
+    static func playTurnHaptic() {}
+    static func playCard(isTrump: Bool) {}
+    static func playFanfare(won: Bool) {}
+}
+#endif
