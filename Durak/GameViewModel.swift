@@ -214,7 +214,11 @@ final class GameVM: ObservableObject {
         let actor = state.actor
         if record && actor == 0 { history.push(state) }
         message = describe(m, by: actor)
-        if let playedCard = card(for: m) { GameFeedback.playCard(isTrump: playedCard.suit == state.trump) }
+        if let playedCard = card(for: m) {
+            GameFeedback.playCard(isTrump: playedCard.suit == state.trump)
+        } else {
+            GameFeedback.playTurnHaptic()
+        }
         token += 1
         state.apply(m)
         recordDatabaseMove(actor: actor, action: message, card: card(for: m))
