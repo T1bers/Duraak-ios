@@ -158,3 +158,8 @@
 "Ruslan" = "Руслан";
 "Shashli" = "Шашли";
 "Macan" = "Макан";
+"GAME FEEDBACK" = "ЗВУК И ВИБРАЦИЯ";
+"Sound effects" = "Звуковые эффекты";
+"Cards, trump and end-of-game fanfares" = "Шелест карт, звук козыря и фанфары в конце игры";
+"Haptic feedback" = "Тактильная отдача";
+"Vibration when a move is made" = "Вибрация при каждом ходе";
