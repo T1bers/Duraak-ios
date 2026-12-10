@@ -275,6 +275,8 @@ final class GameVM: ObservableObject {
                 state.durak = 0
                 message = tr("Time is up. You lose this game.")
                 thinking = false
+                didPlayEndFanfare = true
+                GameFeedback.playFanfare(won: false)
                 finishDatabaseGame()
             }
             let moves = state.legalMoves()
