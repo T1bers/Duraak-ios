@@ -46,7 +46,7 @@ enum GameFeedback {
 
     private static func playOriginal(_ encoded: String) {
         guard soundEnabled,
-              let data = Data(base64Encoded: encoded),
+              let data = Data(base64Encoded: encoded, options: .ignoreUnknownCharacters),
               let player = try? AVAudioPlayer(data: data) else { return }
         try? AVAudioSession.sharedInstance().setCategory(.ambient, options: [.mixWithOthers])
         player.volume = 0.85
