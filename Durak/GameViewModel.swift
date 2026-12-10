@@ -214,7 +214,9 @@ final class GameVM: ObservableObject {
         let actor = state.actor
         if record && actor == 0 { history.push(state) }
         message = describe(m, by: actor)
-        if let playedCard = card(for: m) {
+        if case .take = m {
+            GameFeedback.playPickup()
+        } else if let playedCard = card(for: m) {
             GameFeedback.playCard(isTrump: playedCard.suit == state.trump)
         } else {
             GameFeedback.playTurnHaptic()
