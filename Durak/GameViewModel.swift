@@ -23,6 +23,7 @@ final class GameVM: ObservableObject {
     private let database = DurakDatabase.shared
     private var databaseGameID: Int64?
     private var botNames: [String] = []
+    private var didPlayEndFanfare = false
     private static let availableBotNames = ["Ruslan", "Shashli", "Macan"]
 
     init(players: Int, budget: Double, cheaterMode: Bool = false, playerTimeout: Int = 30, deckSize: Int = 36, transferEnabled: Bool = false, drawOnMoveLimit: Bool = true, throwInScope: ThrowInScope = .neighbors) {
@@ -107,6 +108,7 @@ final class GameVM: ObservableObject {
         // An eligible human attacker can throw in during the bot defender's turn.
         history.push(state)
         if state.playHumanThrowIn(card, by: 0) {
+            GameFeedback.playCard(isTrump: card.suit == state.trump)
             token += 1
             message = tr("You throw in %@", card.label)
             recordDatabaseMove(actor: 0, action: message, card: card)
@@ -137,6 +139,7 @@ final class GameVM: ObservableObject {
             message = tr("You cannot throw in this card")
             return
         }
+        GameFeedback.playCard(isTrump: card.suit == state.trump)
         token += 1
         message = tr("You throw in %@", card.label)
         recordDatabaseMove(actor: 0, action: message, card: card)
@@ -176,6 +179,7 @@ final class GameVM: ObservableObject {
 
     func restart() {
         botNames = Self.availableBotNames.shuffled()
+        didPlayEndFanfare = false
         // In Durak, the next opening attack comes from the player immediately
         // after the previous Durak. On a draw, choose a fresh random starter.
         let nextStarter = state.durak.map { ($0 + 1) % playerCount }
@@ -210,6 +214,7 @@ final class GameVM: ObservableObject {
         let actor = state.actor
         if record && actor == 0 { history.push(state) }
         message = describe(m, by: actor)
+        if let playedCard = card(for: m) { GameFeedback.playCard(isTrump: playedCard.suit == state.trump) }
         token += 1
         state.apply(m)
         recordDatabaseMove(actor: actor, action: message, card: card(for: m))
@@ -240,6 +245,10 @@ final class GameVM: ObservableObject {
     private func schedule() {
         guard !state.over else {
             thinking = false
+            if !didPlayEndFanfare {
+                didPlayEndFanfare = true
+                GameFeedback.playFanfare(won: state.durak != 0)
+            }
             finishDatabaseGame()
             return
         }
@@ -318,6 +327,7 @@ final class GameVM: ObservableObject {
             thinking = false
             if let cheatCard, state.playCheat(cheatCard, by: actor) {
                 message = tr("%@ added a card…", name(actor))
+                GameFeedback.playCard(isTrump: cheatCard.suit == state.trump)
                 recordDatabaseMove(actor: actor, action: message, card: cheatCard)
                 token += 1
                 schedule()
