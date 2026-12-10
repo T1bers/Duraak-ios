@@ -19,10 +19,10 @@ enum GameFeedback {
     static func playCard(isTrump: Bool) {
         playTurnHaptic()
         guard soundEnabled else { return }
-        play(noiseSwipe())
+        play(cardFlick())
         if isTrump {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.04) {
-                play(chord([523.25, 659.25, 783.99], duration: 0.22))
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.035) {
+                play(trumpChime())
             }
         }
     }
@@ -35,7 +35,7 @@ enum GameFeedback {
         }
         guard soundEnabled else { return }
         let notes = won ? [523.25, 659.25, 783.99, 1046.5] : [392.0, 349.23, 293.66, 220.0]
-        play(melody(notes, duration: 0.19))
+        play(melody(notes, duration: 0.22))
     }
 
     private static func play(_ samples: [Float]) {
@@ -47,35 +47,62 @@ enum GameFeedback {
         player.play()
     }
 
-    private static func noiseSwipe() -> [Float] {
+    /// Layered, short paper/card flick: a soft low tap followed by a bright textured scrape.
+    private static func cardFlick() -> [Float] {
         let rate = 22050.0
-        return (0..<Int(rate * 0.16)).map { i in
+        let count = Int(rate * 0.23)
+        let raw = (0..<count).map { _ in Double.random(in: -1...1) }
+        var smoothed = raw
+        for i in 1..<count { smoothed[i] = smoothed[i - 1] * 0.58 + raw[i] * 0.42 }
+        var output = [Float](repeating: 0, count: count)
+        for i in 0..<count {
             let t = Double(i) / rate
-            let envelope = pow(max(0, 1 - t / 0.16), 2.2)
-            return Float(Double.random(in: -1...1) * envelope * (0.65 + 0.35 * sin(2 * .pi * 27 * t)) * 0.28)
+            let attack = min(1, t / 0.008)
+            let decay = exp(-t * 15.5)
+            let flutter = 0.72 + 0.28 * sin(2 * .pi * 31 * t)
+            let bright = (raw[i] - smoothed[i]) * 0.68
+            let paper = smoothed[i] * 0.32
+            let tap = exp(-pow((t - 0.012) / 0.009, 2)) * 0.24
+            output[i] = Float((bright + paper) * attack * decay * flutter * 0.22 + tap * decay)
         }
+        return output
     }
 
-    private static func chord(_ frequencies: [Double], duration: Double) -> [Float] {
+    /// A short, bright metallic chime reserved for trump cards.
+    private static func trumpChime() -> [Float] {
         let rate = 22050.0
-        return (0..<Int(rate * duration)).map { i in
+        let notes: [(Double, Double)] = [(659.25, 0.00), (830.61, 0.075), (987.77, 0.15)]
+        let count = Int(rate * 0.52)
+        return (0..<count).map { i in
             let t = Double(i) / rate
-            let envelope = min(1, t * 18) * max(0, 1 - t / duration)
-            let value = frequencies.reduce(0.0) { $0 + sin(2 * .pi * $1 * t) } / Double(frequencies.count)
-            return Float(value * envelope * 0.24)
+            var value = 0.0
+            for (frequency, delay) in notes where t >= delay {
+                let local = t - delay
+                let envelope = min(1, local * 90) * exp(-local * 7.2)
+                let fundamental = sin(2 * .pi * frequency * local)
+                let partial = 0.32 * sin(2 * .pi * frequency * 2.76 * local)
+                value += (fundamental + partial) * envelope
+            }
+            return Float(value * 0.105)
         }
     }
 
     private static func melody(_ frequencies: [Double], duration: Double) -> [Float] {
         let rate = 22050.0
+        let gap = 0.025
         var output: [Float] = []
-        for frequency in frequencies {
+        for (index, frequency) in frequencies.enumerated() {
             for i in 0..<Int(rate * duration) {
                 let t = Double(i) / rate
-                let envelope = min(1, t * 20) * max(0, 1 - t / duration)
-                let wave = sin(2 * .pi * frequency * t) + 0.22 * sin(2 * .pi * frequency * 2 * t)
-                output.append(Float(wave * envelope * 0.25))
+                let envelope = min(1, t * 24) * exp(-t * 4.1)
+                let vibrato = 1 + 0.0025 * sin(2 * .pi * 5.2 * t)
+                let fundamental = sin(2 * .pi * frequency * vibrato * t)
+                let second = 0.24 * sin(2 * .pi * frequency * 2 * t)
+                let third = 0.08 * sin(2 * .pi * frequency * 3 * t)
+                let accent = index == frequencies.count - 1 ? 1.18 : 1.0
+                output.append(Float((fundamental + second + third) * envelope * 0.19 * accent))
             }
+            output.append(contentsOf: repeatElement(Float(0), count: Int(rate * gap)))
         }
         return output
     }
