@@ -27,14 +27,14 @@ enum GameFeedback {
     }
 
     static func playFanfare(won: Bool) {
-        guard soundEnabled else { return }
-        let notes = won ? [523.25, 659.25, 783.99, 1046.5] : [392.0, 349.23, 293.66, 220.0]
-        play(melody(notes, duration: 0.19))
         if hapticsEnabled, UIDevice.current.userInterfaceIdiom == .phone {
             let generator = UINotificationFeedbackGenerator()
             generator.prepare()
             generator.notificationOccurred(won ? .success : .error)
         }
+        guard soundEnabled else { return }
+        let notes = won ? [523.25, 659.25, 783.99, 1046.5] : [392.0, 349.23, 293.66, 220.0]
+        play(melody(notes, duration: 0.19))
     }
 
     private static func play(_ samples: [Float]) {
