@@ -875,6 +875,7 @@ struct GameView: View {
         let currentDealID = dealAnimationID
         isInitialDealInProgress = true
         dealVisibleCounts = Array(repeating: 0, count: vm.state.playerCount)
+        GameFeedback.playDeal()
         Task { @MainActor in
             // Reveal the opening six-card hands one card at a time, moving
             // around the table in the same order as a real deal.
