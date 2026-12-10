@@ -79,6 +79,8 @@ struct MenuView: View {
 
     @State private var selectedTab: MenuTab = .home
     @AppStorage("durak.app.language") private var appLanguage = "en"
+    @AppStorage("durak.sound.enabled") private var soundEnabled = true
+    @AppStorage("durak.haptics.enabled") private var hapticsEnabled = true
     @Namespace private var tabAnimation
     @State private var opponents = 2
     @State private var level = 1
@@ -268,6 +270,20 @@ struct MenuView: View {
                     .tint(Palette.gold)
                 }
 
+                settingsCard(title: localized("GAME FEEDBACK"), symbol: "waveform") {
+                    Toggle(isOn: $soundEnabled) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(localized("Sound effects")).foregroundColor(.white)
+                            Text(localized("Cards, trump and end-of-game fanfares")).font(.caption).foregroundColor(.white.opacity(0.55))
+                        }
+                    }.tint(Palette.gold)
+                    Toggle(isOn: $hapticsEnabled) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(localized("Haptic feedback")).foregroundColor(.white)
+                            Text(localized("Vibration when a move is made")).font(.caption).foregroundColor(.white.opacity(0.55))
+                        }
+                    }.tint(Palette.gold)
+                }
                 Button { showInfoScreen = true } label: {
                     miscRow(localized("Rules & How to Play"), subtitle: localized("Learn the rules, attacks and defenses"), symbol: "book.closed.fill")
                 }
