@@ -856,7 +856,14 @@ struct GameView: View {
             if vm.state.over { overlay }
         }
         .coordinateSpace(name: "gameBoard")
-        .onAppear { beginInitialDeal() }
+        .onAppear {
+            GameFeedback.beginSession()
+            beginInitialDeal()
+        }
+        .onDisappear {
+            dealAnimationID = UUID()
+            vm.cancelPendingWork()
+        }
         .onChange(of: vm.restartGeneration) { _ in
             // A replay is a fresh deal: reset every visual counter and cancel
             // any in-flight deal animation from the previous game.
