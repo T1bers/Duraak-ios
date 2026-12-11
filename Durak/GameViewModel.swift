@@ -99,6 +99,7 @@ final class GameVM: ObservableObject {
     func cancelPendingWork() {
         token += 1
         thinking = false
+        GameFeedback.endSession()
     }
 
     func humanPlay(_ card: Card) {
